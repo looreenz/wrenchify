@@ -260,6 +260,9 @@
       ]
     },
     "empty": "Nessun dato disponibile",
+    "error": {
+      "title": "Errore nel caricamento dei dati"
+    },
     "mom": {
       "current": "Mese corrente",
       "previous": "Mese precedente",

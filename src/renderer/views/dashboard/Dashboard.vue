@@ -13,6 +13,12 @@
     <n-spin :show="dashboardStore.loading">
       <n-empty v-if="isEmpty" :description="$t('dashboard.empty')" class="dashboard-empty" />
 
+      <div v-else-if="dashboardStore.error" class="dashboard-error">
+        <n-alert type="error" :title="$t('dashboard.error.title')">
+          {{ dashboardStore.error }}
+        </n-alert>
+      </div>
+
       <template v-else>
         <div class="kpi-grid">
           <n-card class="kpi-card">
@@ -109,6 +115,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
+  NAlert,
   NCard,
   NDatePicker,
   NEmpty,
@@ -141,6 +148,7 @@ const trend = computed(() => dashboardStore.trend)
 
 const isEmpty = computed(() => {
   if (dashboardStore.loading) return false
+  if (dashboardStore.error) return false
   if (!kpis.value) return true
   return false
 })
@@ -349,5 +357,9 @@ onMounted(() => {
 
 .dashboard-empty {
   padding: var(--bi-space-4);
+}
+
+.dashboard-error {
+  padding: var(--bi-space-3);
 }
 </style>
