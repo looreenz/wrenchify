@@ -137,7 +137,43 @@
       "notesLabel": "Note",
       "closing": "Un saluto"
     },
-    "vatExemptTotal": "Voci esenti IVA"
+    "vatExemptTotal": "Voci esenti IVA",
+    "list": {
+      "drafts": "Bozze",
+      "accepted": "Accettati",
+      "rejected": "Rifiutati",
+      "openValue": "Valore aperto",
+      "openValueHint": "Bozze e accettati non ancora convertiti",
+      "all": "Tutti",
+      "filterByStatus": "Filtra per stato",
+      "searchPlaceholder": "Cerca per numero, cliente o targa",
+      "range": "{from}–{to} di {total} preventivi",
+      "previous": "Precedente",
+      "next": "Successivo",
+      "empty": "Nessun preventivo",
+      "profit": "Utile",
+      "total": "Totale cliente"
+    },
+    "view": {
+      "title": "Preventivo",
+      "createdOn": "Creato il {date}",
+      "accept": "Accetta",
+      "reject": "Rifiuta",
+      "itemsTitle": "Ricambi e servizi",
+      "itemsHint": "IVA {rate}% sui ricambi · le voci esenti sono già IVA inclusa",
+      "subtotal": "Subtotale voci (prima dell'IVA)",
+      "laborTitle": "Manodopera",
+      "laborHint": "Senza IVA",
+      "summary": "Riepilogo",
+      "taxable": "Voci con IVA (imponibile)",
+      "vatLine": "IVA {rate}%",
+      "messageTitle": "Messaggio al cliente",
+      "languages": {
+        "it": "italiano",
+        "es": "spagnolo"
+      },
+      "language": "lingua: {lang}"
+    }
   },
   "workOrder": {
     "title": "Ordini di lavoro",

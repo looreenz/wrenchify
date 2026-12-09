@@ -137,7 +137,43 @@
       "notesLabel": "Notas",
       "closing": "Un saludo"
     },
-    "vatExemptTotal": "Partidas exentas de IVA"
+    "vatExemptTotal": "Partidas exentas de IVA",
+    "list": {
+      "drafts": "Borradores",
+      "accepted": "Aceptados",
+      "rejected": "Rechazados",
+      "openValue": "Valor abierto",
+      "openValueHint": "Borradores y aceptados aún no convertidos",
+      "all": "Todos",
+      "filterByStatus": "Filtrar por estado",
+      "searchPlaceholder": "Buscar por número, cliente o matrícula",
+      "range": "{from}–{to} de {total} presupuestos",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "empty": "No hay presupuestos",
+      "profit": "Beneficio",
+      "total": "Total cliente"
+    },
+    "view": {
+      "title": "Presupuesto",
+      "createdOn": "Creado el {date}",
+      "accept": "Aceptar",
+      "reject": "Rechazar",
+      "itemsTitle": "Recambios y servicios",
+      "itemsHint": "IVA {rate}% en recambios · las partidas exentas ya incluyen IVA",
+      "subtotal": "Subtotal partidas (antes del IVA)",
+      "laborTitle": "Mano de obra",
+      "laborHint": "Sin IVA",
+      "summary": "Resumen",
+      "taxable": "Partidas con IVA (base imponible)",
+      "vatLine": "IVA {rate}%",
+      "messageTitle": "Mensaje al cliente",
+      "languages": {
+        "it": "italiano",
+        "es": "español"
+      },
+      "language": "idioma: {lang}"
+    }
   },
   "workOrder": {
     "title": "Órdenes de trabajo",
