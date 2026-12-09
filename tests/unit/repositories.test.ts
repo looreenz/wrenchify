@@ -165,6 +165,32 @@ describe('vehicle repository', () => {
     })
     expect(() => vehicleRepository.remove(vehicle.id)).toThrow()
   })
+
+  it('returns the service history with the customer total of each work order', () => {
+    const customer = seedCustomer()
+    const vehicle = seedVehicle(customer.id)
+    const older = workOrderRepository.create({
+      customer_id: customer.id,
+      vehicle_id: vehicle.id,
+      date_in: '2026-03-14',
+      mileage_in: 128400,
+      labor_hours: 2,
+      hourly_rate: 40
+    })
+    const newer = workOrderRepository.create({
+      customer_id: customer.id,
+      vehicle_id: vehicle.id,
+      date_in: '2026-09-02',
+      labor_hours: 1,
+      hourly_rate: 40
+    })
+
+    const timeline = vehicleRepository.getTimeline(vehicle.id)
+
+    expect(timeline.map((entry) => entry.id)).toEqual([newer.id, older.id])
+    expect(timeline[1].total_cost).toBe(80)
+    expect(timeline[1].mileage_in).toBe(128400)
+  })
 })
 
 describe('quote repository', () => {

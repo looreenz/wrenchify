@@ -56,6 +56,30 @@
       "updated": "Cliente aggiornato",
       "deleted": "Cliente eliminato",
       "deleteConfirm": "Eliminare il cliente? Verranno eliminati anche {count} veicoli associati."
+    },
+    "list": {
+      "searchPlaceholder": "Cerca per nome, telefono o email",
+      "empty": "Nessun cliente",
+      "range": "{total} clienti",
+      "name": "Nome",
+      "contact": "Contatti",
+      "language": "Lingua"
+    },
+    "view": {
+      "contact": "Contatti",
+      "vehicles": "Veicoli",
+      "quotes": "Preventivi",
+      "workOrders": "Ordini di lavoro",
+      "addVehicle": "Aggiungi veicolo",
+      "newQuote": "Nuovo preventivo",
+      "billed": "Fatturato",
+      "orders": "Ordini",
+      "unpaid": "Da saldare",
+      "noVehicles": "Nessun veicolo registrato",
+      "noQuotes": "Nessun preventivo",
+      "noWorkOrders": "Nessun ordine di lavoro",
+      "details": "Dati del cliente",
+      "preferences": "Preferenze"
     }
   },
   "vehicle": {
@@ -87,6 +111,27 @@
       "deleted": "Veicolo eliminato",
       "deleteConfirm": "Eliminare il veicolo? Gli ordini di lavoro associati ne impediranno l'eliminazione.",
       "cannotDeleteWithWorkOrders": "Impossibile eliminare il veicolo: esistono ordini di lavoro associati. Elimina prima gli ordini di lavoro."
+    },
+    "list": {
+      "searchPlaceholder": "Cerca per targa, marca, modello o cliente",
+      "empty": "Nessun veicolo",
+      "range": "{total} veicoli",
+      "vehicle": "Veicolo",
+      "owner": "Proprietario"
+    },
+    "view": {
+      "owner": "Proprietario",
+      "details": "Dati del veicolo",
+      "history": "Storico interventi",
+      "visits": "Interventi",
+      "spent": "Speso totale",
+      "lastMileage": "Ultimi km",
+      "lastVisit": "Ultimo ingresso",
+      "newQuote": "Nuovo preventivo",
+      "newWorkOrder": "Nuovo ordine",
+      "noHistory": "Nessun intervento registrato",
+      "km": "{km} km",
+      "identity": "Identificazione"
     }
   },
   "quote": {

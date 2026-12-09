@@ -56,6 +56,30 @@
       "updated": "Cliente actualizado",
       "deleted": "Cliente eliminado",
       "deleteConfirm": "¿Eliminar el cliente? También se eliminarán {count} vehículos asociados."
+    },
+    "list": {
+      "searchPlaceholder": "Buscar por nombre, teléfono o email",
+      "empty": "No hay clientes",
+      "range": "{total} clientes",
+      "name": "Nombre",
+      "contact": "Contacto",
+      "language": "Idioma"
+    },
+    "view": {
+      "contact": "Contacto",
+      "vehicles": "Vehículos",
+      "quotes": "Presupuestos",
+      "workOrders": "Órdenes de trabajo",
+      "addVehicle": "Añadir vehículo",
+      "newQuote": "Nuevo presupuesto",
+      "billed": "Facturado",
+      "orders": "Órdenes",
+      "unpaid": "Por cobrar",
+      "noVehicles": "No hay vehículos registrados",
+      "noQuotes": "No hay presupuestos",
+      "noWorkOrders": "No hay órdenes de trabajo",
+      "details": "Datos del cliente",
+      "preferences": "Preferencias"
     }
   },
   "vehicle": {
@@ -87,6 +111,27 @@
       "deleted": "Vehículo eliminado",
       "deleteConfirm": "¿Eliminar el vehículo? Las órdenes de trabajo asociadas impedirán la eliminación.",
       "cannotDeleteWithWorkOrders": "No se puede eliminar el vehículo: existen órdenes de trabajo asociadas. Elimina primero las órdenes de trabajo."
+    },
+    "list": {
+      "searchPlaceholder": "Buscar por matrícula, marca, modelo o cliente",
+      "empty": "No hay vehículos",
+      "range": "{total} vehículos",
+      "vehicle": "Vehículo",
+      "owner": "Propietario"
+    },
+    "view": {
+      "owner": "Propietario",
+      "details": "Datos del vehículo",
+      "history": "Historial de intervenciones",
+      "visits": "Intervenciones",
+      "spent": "Gasto total",
+      "lastMileage": "Últimos km",
+      "lastVisit": "Última entrada",
+      "newQuote": "Nuevo presupuesto",
+      "newWorkOrder": "Nueva orden",
+      "noHistory": "No hay intervenciones registradas",
+      "km": "{km} km",
+      "identity": "Identificación"
     }
   },
   "quote": {

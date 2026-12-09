@@ -27,7 +27,7 @@ const router = createRouter({
         {
           path: 'customers/:id',
           name: 'CustomerDetail',
-          component: () => import('./views/customers/CustomerForm.vue')
+          component: () => import('./views/customers/CustomerDetail.vue')
         },
         {
           path: 'customers/:id/edit',
@@ -47,7 +47,7 @@ const router = createRouter({
         {
           path: 'vehicles/:id',
           name: 'VehicleDetail',
-          component: () => import('./views/vehicles/VehicleForm.vue')
+          component: () => import('./views/vehicles/VehicleDetail.vue')
         },
         {
           path: 'vehicles/:id/edit',
@@ -57,7 +57,8 @@ const router = createRouter({
         {
           path: 'vehicles/:id/timeline',
           name: 'VehicleTimeline',
-          component: () => import('./views/vehicles/VehicleTimeline.vue')
+          // The vehicle page includes the service history
+          component: () => import('./views/vehicles/VehicleDetail.vue')
         },
         {
           path: 'quotes',

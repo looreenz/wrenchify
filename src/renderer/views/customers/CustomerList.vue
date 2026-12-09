@@ -1,44 +1,92 @@
 <template>
   <div class="customer-list">
-    <div class="page-header">
+    <header class="bi-page-header">
       <h1>{{ $t('customer.title') }}</h1>
-      <n-button type="primary" @click="handleCreate">
-        {{ $t('app.new') }}
+      <n-button type="primary" data-testid="customer-new" @click="handleCreate">
+        <template #icon><Plus :size="16" /></template>
+        {{ $t('customer.new') }}
       </n-button>
-    </div>
+    </header>
 
-    <n-input
-      v-model:value="searchQuery"
-      :placeholder="$t('customer.searchPlaceholder')"
-      clearable
-      class="search-input"
-      @update:value="handleSearch"
-    />
+    <section class="bi-panel">
+      <div class="bi-toolbar">
+        <span class="bi-panel__subtitle">{{ $t('customer.list.range', { total: filteredCustomers.length }) }}</span>
+        <n-input
+          v-model:value="searchQuery"
+          :placeholder="$t('customer.list.searchPlaceholder')"
+          :aria-label="$t('customer.list.searchPlaceholder')"
+          clearable
+          class="search-input"
+        >
+          <template #prefix><Search :size="16" aria-hidden="true" /></template>
+        </n-input>
+      </div>
 
-    <n-data-table
-      :columns="columns"
-      :data="filteredCustomers"
-      :loading="customerStore.loading"
-      :row-key="(row) => row.id"
-      striped
-      class="customer-table"
-    />
+      <n-spin :show="customerStore.loading">
+        <p v-if="filteredCustomers.length === 0" class="bi-panel__empty">{{ $t('customer.list.empty') }}</p>
+        <div v-else class="bi-table-scroll">
+          <table class="bi-table bi-table--clickable customer-table">
+            <thead>
+              <tr>
+                <th scope="col">{{ $t('customer.list.name') }}</th>
+                <th scope="col">{{ $t('customer.list.contact') }}</th>
+                <th scope="col">{{ $t('customer.list.language') }}</th>
+                <th scope="col" class="num">{{ $t('customer.vehicleCount') }}</th>
+                <th scope="col" class="actions-col"><span class="bi-sr-only">{{ $t('app.actions') }}</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="customer in filteredCustomers" :key="customer.id" @click="handleOpen(customer)">
+                <th scope="row">
+                  <span class="bi-name-cell">
+                    <span class="bi-avatar" aria-hidden="true">{{ initials(customer) }}</span>
+                    <span class="bi-cell-stack">
+                      <span class="customer-name">{{ fullName(customer) }}</span>
+                      <span v-if="customer.fiscal_code" class="bi-cell-sub bi-mono">{{ customer.fiscal_code }}</span>
+                    </span>
+                  </span>
+                </th>
+                <td>
+                  <span class="bi-cell-stack">
+                    <span>{{ customer.phone || '—' }}</span>
+                    <span v-if="customer.email" class="bi-cell-sub">{{ customer.email }}</span>
+                  </span>
+                </td>
+                <td><span class="bi-badge">{{ customer.preferred_language.toUpperCase() }}</span></td>
+                <td class="num">{{ customer.vehicle_count }}</td>
+                <td class="actions-col" @click.stop>
+                  <div class="row-actions">
+                    <n-button size="small" quaternary :aria-label="$t('app.edit')" @click="handleEdit(customer)">
+                      <template #icon><Pencil :size="16" /></template>
+                    </n-button>
+                    <n-button
+                      size="small"
+                      quaternary
+                      type="error"
+                      :aria-label="$t('app.delete')"
+                      @click="handleDelete(customer)"
+                    >
+                      <template #icon><Trash2 :size="16" /></template>
+                    </n-button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </n-spin>
+    </section>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, h, onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import {
-  NButton,
-  NDataTable,
-  NInput
-} from 'naive-ui'
-import { Pencil, Trash2 } from 'lucide-vue-next'
+import { NButton, NInput, NSpin } from 'naive-ui'
+import { Pencil, Plus, Search, Trash2 } from 'lucide-vue-next'
 import { useCustomerStore } from '../../stores/customers'
-import type { CustomerWithVehicleCount } from '../../../shared/types'
-import type { DataTableColumns } from 'naive-ui'
+import type { Customer, CustomerWithVehicleCount } from '../../../shared/types'
 
 const router = useRouter()
 const { t } = useI18n()
@@ -50,22 +98,36 @@ onMounted(() => {
   void customerStore.load()
 })
 
-const filteredCustomers = computed(() => {
-  const query = searchQuery.value.trim().toLowerCase()
-  if (!query) return customerStore.customers
-  return customerStore.customers.filter((c) => {
-    const fullName = `${c.first_name ?? ''} ${c.last_name}`.toLowerCase()
-    return fullName.includes(query)
-  })
-})
-
-function handleSearch(): void {
-  // Client-side filtering is performed by computed property.
-  // This handler is kept for future debounced server-side search.
+function fullName(customer: Customer): string {
+  return `${customer.first_name ?? ''} ${customer.last_name}`.trim()
 }
+
+function initials(customer: Customer): string {
+  return fullName(customer)
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join('')
+}
+
+const filteredCustomers = computed<CustomerWithVehicleCount[]>(() => {
+  const query = searchQuery.value.trim().toLowerCase()
+  const sorted = [...customerStore.customers].sort((a, b) =>
+    a.last_name.localeCompare(b.last_name) || (a.first_name ?? '').localeCompare(b.first_name ?? '')
+  )
+  if (!query) return sorted
+  return sorted.filter((c) =>
+    [fullName(c), c.phone ?? '', c.email ?? '', c.fiscal_code ?? ''].join(' ').toLowerCase().includes(query)
+  )
+})
 
 function handleCreate(): void {
   void router.push({ name: 'CustomerCreate' })
+}
+
+function handleOpen(row: CustomerWithVehicleCount): void {
+  void router.push({ name: 'CustomerDetail', params: { id: String(row.id) } })
 }
 
 function handleEdit(row: CustomerWithVehicleCount): void {
@@ -73,101 +135,31 @@ function handleEdit(row: CustomerWithVehicleCount): void {
 }
 
 async function handleDelete(row: CustomerWithVehicleCount): Promise<void> {
-  const confirmed = window.confirm(
-    t('customer.messages.deleteConfirm', { count: row.vehicle_count })
-  )
-  if (!confirmed) return
+  if (!window.confirm(t('customer.messages.deleteConfirm', { count: row.vehicle_count }))) return
   try {
     await customerStore.remove(row.id)
   } catch {
     window.alert(t('app.error'))
   }
 }
-
-function renderActions(row: CustomerWithVehicleCount) {
-  return h('div', { class: 'row-actions' }, [
-    h(
-      NButton,
-      {
-        size: 'small',
-        quaternary: true,
-        onClick: () => handleEdit(row)
-      },
-      { icon: () => h(Pencil, { size: 16 }) }
-    ),
-    h(
-      NButton,
-      {
-        size: 'small',
-        quaternary: true,
-        type: 'error',
-        onClick: () => void handleDelete(row)
-      },
-      { icon: () => h(Trash2, { size: 16 }) }
-    )
-  ])
-}
-
-const columns = computed<DataTableColumns<CustomerWithVehicleCount>>(() => [
-  {
-    title: t('customer.firstName'),
-    key: 'first_name',
-    sorter: (a, b) => (a.first_name ?? '').localeCompare(b.first_name ?? '')
-  },
-  {
-    title: t('customer.lastName'),
-    key: 'last_name',
-    sorter: (a, b) => a.last_name.localeCompare(b.last_name)
-  },
-  {
-    title: t('customer.phone'),
-    key: 'phone'
-  },
-  {
-    title: t('customer.email'),
-    key: 'email'
-  },
-  {
-    title: t('customer.vehicleCount'),
-    key: 'vehicle_count',
-    sorter: (a, b) => a.vehicle_count - b.vehicle_count
-  },
-  {
-    title: t('app.actions'),
-    key: 'actions',
-    render: renderActions
-  }
-])
 </script>
 
 <style scoped>
 .customer-list {
-  max-width: 1200px;
-}
-
-.page-header {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--bi-space-2);
-}
-
-.page-header h1 {
-  margin: 0;
-  font-size: 1.5rem;
+  flex-direction: column;
 }
 
 .search-input {
-  max-width: 400px;
-  margin-bottom: var(--bi-space-2);
+  width: 320px;
+  max-width: 100%;
 }
 
 .customer-table {
-  background-color: var(--bi-surface-container);
+  min-width: 720px;
 }
 
-.row-actions {
-  display: flex;
-  gap: var(--bi-space-1);
+.customer-name {
+  font-weight: 500;
 }
 </style>
