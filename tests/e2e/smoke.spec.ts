@@ -49,28 +49,35 @@ test('critical business flow: customer → vehicle → quote → work order → 
   await page.goto(`${appBase}#/quotes/new?customerId=1&vehicleId=1`)
   await page.locator('[data-testid="quote-labor-hours"]').fill('2')
   await page.locator('[data-testid="quote-hourly-rate"]').fill('50')
-  await page.locator('[data-testid="quote-parts-cost"]').fill('30')
+  // Parts are line items (dual pricing); VAT (21% by default) applies to parts only
+  await page.getByRole('button', { name: 'Nuovo', exact: true }).click()
+  const partRow = page.locator('.line-item-row').last()
+  await partRow.getByPlaceholder('Descrizione').fill('Filtro olio')
+  await partRow.getByPlaceholder('Prezzo cliente').fill('30')
+  await partRow.getByPlaceholder('Prezzo officina').fill('20')
+  await partRow.getByRole('button', { name: 'Salva' }).click()
+  await expect(partRow.getByRole('button', { name: 'Salva' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Salva' }).click()
   await page.waitForURL(/#\/quotes$/)
-  await expect(page.getByText('130,00 €')).toBeVisible()
+  await expect(page.locator('.quote-table').getByText('136,30 €')).toBeVisible()
 
   // Open quote detail, accept and convert
   await page.locator('.quote-table .row-actions button').first().click()
   await page.getByTestId('quote-accept').click()
   await page.getByTestId('quote-convert').click()
   await page.waitForURL(/#\/work-orders\/\d+\/edit$/)
-  await expect(page.getByText('130,00 €').first()).toBeVisible()
+  await expect(page.getByText('136,30 €').first()).toBeVisible()
 
   // Add payment to mark work order as paid
   await page.getByTestId('payment-add').click()
-  await page.locator('[data-testid="payment-amount"]').fill('130')
+  await page.locator('[data-testid="payment-amount"]').fill('136.30')
   await page.getByTestId('payment-save').click()
-  await expect(page.getByText('Pagato')).toBeVisible()
+  await expect(page.getByText('Pagato', { exact: true })).toBeVisible()
 
   // Verify persistence in work order list
   await page.goto(`${appBase}#/work-orders`)
   await page.locator('.work-order-table').waitFor()
-  await expect(page.getByText('Pagato')).toBeVisible()
+  await expect(page.locator('.work-order-table').getByText('Pagato', { exact: true })).toBeVisible()
 
   await electronApp.close()
 })
