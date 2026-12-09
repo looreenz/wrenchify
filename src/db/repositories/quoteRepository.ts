@@ -71,6 +71,7 @@ function mapItemRow(row: unknown): QuoteItem {
     customer_price: Number(r.customer_price ?? 0),
     workshop_price: Number(r.workshop_price ?? 0),
     item_type: r.item_type as 'parts' | 'labor',
+    vat_exempt: Number(r.vat_exempt ?? 0) === 1,
     created_at: r.created_at as string,
     updated_at: r.updated_at as string
   }
@@ -263,6 +264,7 @@ export function addLineItem(quoteId: number, data: QuoteItemCreate): QuoteItem {
   const customerPrice = data.customer_price ?? 0
   const workshopPrice = data.workshop_price ?? 0
   const itemType = data.item_type ?? 'parts'
+  const vatExempt = data.vat_exempt === true ? 1 : 0
 
   if (quantity <= 0) {
     throw new Error('Quantity must be greater than zero')
@@ -275,11 +277,11 @@ export function addLineItem(quoteId: number, data: QuoteItemCreate): QuoteItem {
   const result = db
     .prepare(
       `
-      INSERT INTO quote_items (quote_id, description, quantity, customer_price, workshop_price, item_type)
-      VALUES (?, ?, ?, ?, ?, ?)
+      INSERT INTO quote_items (quote_id, description, quantity, customer_price, workshop_price, item_type, vat_exempt)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
     `
     )
-    .run(quoteId, data.description, quantity, customerPrice, workshopPrice, itemType)
+    .run(quoteId, data.description, quantity, customerPrice, workshopPrice, itemType, vatExempt)
 
   recalculateTotals(quoteId)
 
@@ -313,6 +315,8 @@ export function updateLineItem(itemId: number, data: QuoteItemUpdate): QuoteItem
   const customerPrice = data.customer_price ?? (existing.customer_price as number)
   const workshopPrice = data.workshop_price ?? (existing.workshop_price as number)
   const itemType = (data.item_type ?? existing.item_type) as 'parts' | 'labor'
+  const vatExempt =
+    data.vat_exempt === undefined ? Number(existing.vat_exempt ?? 0) : data.vat_exempt ? 1 : 0
 
   if (quantity <= 0) {
     throw new Error('Quantity must be greater than zero')
@@ -331,11 +335,12 @@ export function updateLineItem(itemId: number, data: QuoteItemUpdate): QuoteItem
           customer_price = ?,
           workshop_price = ?,
           item_type = ?,
+          vat_exempt = ?,
           updated_at = datetime('now')
       WHERE id = ?
     `
     )
-    .run(description, quantity, customerPrice, workshopPrice, itemType, itemId)
+    .run(description, quantity, customerPrice, workshopPrice, itemType, vatExempt, itemId)
 
   if (result.changes === 0) {
     throw new Error(`Quote item ${itemId} not updated`)
@@ -399,8 +404,8 @@ export function convert(id: number): WorkOrder {
   const insertWorkOrderItem = db.prepare(
     `
     INSERT INTO work_order_items (
-      work_order_id, description, quantity, customer_price, workshop_price, item_type
-    ) VALUES (?, ?, ?, ?, ?, ?)
+      work_order_id, description, quantity, customer_price, workshop_price, item_type, vat_exempt
+    ) VALUES (?, ?, ?, ?, ?, ?, ?)
   `
   )
 
@@ -437,7 +442,8 @@ export function convert(id: number): WorkOrder {
         item.quantity,
         item.customer_price,
         item.workshop_price,
-        item.item_type
+        item.item_type,
+        item.vat_exempt ? 1 : 0
       )
     }
 

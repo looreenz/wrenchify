@@ -134,7 +134,8 @@
       "totalLabel": "Totale",
       "notesLabel": "Note",
       "closing": "Un saluto"
-    }
+    },
+    "vatExemptTotal": "Voci esenti IVA"
   },
   "workOrder": {
     "title": "Ordini di lavoro",
@@ -187,7 +188,10 @@
     "workshop": "Officina",
     "type": "Tipo",
     "typeParts": "Ricambi",
-    "typeLabor": "Lavoro"
+    "typeLabor": "Lavoro",
+    "vat": "IVA",
+    "vatExempt": "Esente IVA",
+    "noVatLabor": "No IVA"
   },
   "payment": {
     "title": "Pagamenti",

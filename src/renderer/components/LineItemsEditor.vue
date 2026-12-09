@@ -10,7 +10,7 @@
 
     <div v-for="(item, index) in items" :key="item.id ?? `draft-${index}`" class="line-item-row">
       <div class="item-fields">
-        <div class="field-group">
+        <div class="field-group description-field">
           <label class="field-label">{{ $t('lineItem.description') }}</label>
           <n-input
             v-model:value="item.description"
@@ -50,6 +50,18 @@
             :placeholder="$t('lineItem.workshopPrice')"
             class="item-price"
           />
+        </div>
+        <div class="field-group vat-field">
+          <label class="field-label">{{ $t('lineItem.vat') }}</label>
+          <n-checkbox
+            v-if="item.item_type === 'parts'"
+            v-model:checked="item.vat_exempt"
+            :disabled="readOnly || editingId !== item.id"
+            class="item-vat-exempt"
+          >
+            {{ $t('lineItem.vatExempt') }}
+          </n-checkbox>
+          <span v-else class="vat-na">{{ $t('lineItem.noVatLabor') }}</span>
         </div>
         <div class="field-group totals">
           <label class="field-label">{{ $t('lineItem.totals') }}</label>
@@ -107,6 +119,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   NButton,
+  NCheckbox,
   NEmpty,
   NInput,
   NInputNumber
@@ -251,14 +264,16 @@ function rowCustomerTotal(item: Item): number {
     // No VAT on labor
     return Math.round(item.quantity * documentHourlyRate.value * 100) / 100
   }
-  return Math.round(item.quantity * item.customer_price * (1 + props.vatRate) * 100) / 100
+  const vatFactor = item.vat_exempt ? 1 : 1 + props.vatRate
+  return Math.round(item.quantity * item.customer_price * vatFactor * 100) / 100
 }
 
 function rowWorkshopTotal(item: Item): number {
   if (item.item_type === 'labor') {
     return 0
   }
-  return Math.round(item.quantity * item.workshop_price * (1 + props.vatRate) * 100) / 100
+  const vatFactor = item.vat_exempt ? 1 : 1 + props.vatRate
+  return Math.round(item.quantity * item.workshop_price * vatFactor * 100) / 100
 }
 
 function handleAdd(): void {
@@ -270,6 +285,7 @@ function handleAdd(): void {
     customer_price: 0,
     workshop_price: 0,
     item_type: 'parts',
+    vat_exempt: false,
     created_at: '',
     updated_at: ''
   } as Item
@@ -317,7 +333,8 @@ async function handleSave(item: Item): Promise<void> {
       ...(item.item_type === 'parts'
         ? {
             customer_price: item.customer_price,
-            workshop_price: item.workshop_price
+            workshop_price: item.workshop_price,
+            vat_exempt: item.vat_exempt === true
           }
         : {})
     }
@@ -383,9 +400,11 @@ async function handleDelete(item: Item): Promise<void> {
 
 .item-fields {
   display: grid;
-  grid-template-columns: 2fr 1fr 1.5fr 1.5fr 2fr;
+  /* Description gets its own row; numeric fields share the next one and wrap on narrow windows */
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: var(--bi-space-3);
   flex: 1;
+  min-width: 0;
   align-items: flex-start;
 }
 
@@ -393,6 +412,11 @@ async function handleDelete(item: Item): Promise<void> {
   display: flex;
   flex-direction: column;
   gap: var(--bi-space-1);
+  min-width: 0;
+}
+
+.description-field {
+  grid-column: 1 / -1;
 }
 
 .field-label {
@@ -403,13 +427,10 @@ async function handleDelete(item: Item): Promise<void> {
   letter-spacing: 0.5px;
 }
 
-.item-description {
-  min-width: 200px;
-}
-
+.item-description,
 .item-quantity,
 .item-price {
-  min-width: 120px;
+  width: 100%;
 }
 
 .item-quantity,
@@ -417,9 +438,13 @@ async function handleDelete(item: Item): Promise<void> {
   font: var(--bi-data-mono);
 }
 
-.field-group.totals {
-  min-width: 200px;
+
+.vat-na {
+  font-size: 0.875rem;
+  color: var(--bi-on-surface-variant);
+  line-height: 34px;
 }
+
 
 .item-totals {
   display: flex;

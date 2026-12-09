@@ -56,7 +56,12 @@
               <span class="col-total">{{ $t('lineItem.total') }}</span>
             </div>
             <div v-for="item in lineItems" :key="item.id" class="items-row">
-              <span class="col-description">{{ item.description }}</span>
+              <span class="col-description">
+                {{ item.description }}
+                <n-tag v-if="item.vat_exempt" size="small" type="warning" :bordered="false" class="vat-exempt-tag">
+                  {{ $t('lineItem.vatExempt') }}
+                </n-tag>
+              </span>
               <span class="col-type">{{ $t(`lineItem.type${capitalize(item.item_type)}`) }}</span>
               <span class="col-qty">{{ item.quantity }}</span>
               <span class="col-price">{{ formatCurrency(item.customer_price) }}</span>
@@ -68,6 +73,10 @@
         <div class="detail-row">
           <span class="detail-label">{{ $t('quote.vatAmount') }}</span>
           <span class="detail-value">{{ formatCurrency(vatAmount) }}</span>
+        </div>
+        <div v-if="exemptSubtotal > 0" class="detail-row">
+          <span class="detail-label">{{ $t('quote.vatExemptTotal') }}</span>
+          <span class="detail-value">{{ formatCurrency(exemptSubtotal) }}</span>
         </div>
         <div class="detail-row total-row">
           <span class="detail-label">{{ $t('quote.customerTotal') }}</span>
@@ -127,6 +136,7 @@ import { useVehicleStore } from '../../stores/vehicles'
 import { useSettingsStore } from '../../stores/settings'
 import type { Customer, Quote, QuoteItem, QuoteStatus, WorkOrderItemType } from '../../../shared/types'
 import { buildQuoteMessage } from '../../../shared/buildQuoteMessage'
+import { calcTotals } from '../../../shared/calcTotals'
 import { i18n } from '../../../i18n'
 
 const route = useRoute()
@@ -144,10 +154,12 @@ const lineItems = ref<QuoteItem[]>([])
 const quoteId = computed(() => Number(route.params.id))
 const vatRate = computed(() => quote.value?.vat_rate ?? settingsStore.vatRate)
 
-const vatAmount = computed(() => {
-  if (!quote.value) return 0
-  return Math.round((quote.value.customer_total - (quote.value.customer_total / (1 + vatRate.value))) * 100) / 100
-})
+const documentTotals = computed(() =>
+  calcTotals(lineItems.value, quote.value?.labor_hours ?? 0, quote.value?.hourly_rate ?? 0, vatRate.value)
+)
+
+const vatAmount = computed(() => documentTotals.value.vat_amount)
+const exemptSubtotal = computed(() => documentTotals.value.exempt_subtotal)
 
 const netProfit = computed(() => {
   if (!quote.value) return 0
@@ -195,7 +207,8 @@ function rowCustomerTotal(item: QuoteItem): number {
     // No VAT on labor
     return Math.round(item.quantity * (quote.value?.hourly_rate ?? 0) * 100) / 100
   }
-  return Math.round(item.quantity * item.customer_price * (1 + vatRate.value) * 100) / 100
+  const vatFactor = item.vat_exempt ? 1 : 1 + vatRate.value
+  return Math.round(item.quantity * item.customer_price * vatFactor * 100) / 100
 }
 
 function handleBack(): void {
@@ -389,5 +402,8 @@ function statusType(status: QuoteStatus): 'default' | 'success' | 'error' | 'war
   display: flex;
   gap: var(--bi-space-2);
   margin-top: var(--bi-space-3);
+}
+.vat-exempt-tag {
+  margin-left: var(--bi-space-1);
 }
 </style>

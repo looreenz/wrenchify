@@ -186,7 +186,7 @@ const lineItemsEditorRef = ref<InstanceType<typeof LineItemsEditor> | null>(null
 const loading = ref(false)
 const quoteStatus = ref<string | null>(null)
 const lineItemsTotals = ref<DocumentTotals | null>(null)
-const draftItems = ref<Array<{ description: string; quantity: number; customer_price: number; workshop_price: number; item_type: string }>>([])
+const draftItems = ref<Array<{ description: string; quantity: number; customer_price: number; workshop_price: number; item_type: string; vat_exempt?: boolean }>>([])
 
 const quoteId = computed(() => {
   const id = route.params.id
@@ -345,7 +345,8 @@ async function handleSave(): Promise<void> {
           quantity: item.quantity,
           customer_price: item.customer_price,
           workshop_price: item.workshop_price,
-          item_type: item.item_type as 'parts' | 'labor'
+          item_type: item.item_type as 'parts' | 'labor',
+          vat_exempt: item.vat_exempt === true
         })
       }
       void router.push({ name: 'QuoteList' })
@@ -371,7 +372,7 @@ function handleLineItemsUpdated(totals: DocumentTotals): void {
   lineItemsTotals.value = totals
 }
 
-function handleDraftItemsChanged(items: Array<{ description: string; quantity: number; customer_price: number; workshop_price: number; item_type: string }>): void {
+function handleDraftItemsChanged(items: Array<{ description: string; quantity: number; customer_price: number; workshop_price: number; item_type: string; vat_exempt?: boolean }>): void {
   draftItems.value = items
 }
 

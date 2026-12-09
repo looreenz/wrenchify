@@ -134,7 +134,8 @@
       "totalLabel": "Total",
       "notesLabel": "Notas",
       "closing": "Un saludo"
-    }
+    },
+    "vatExemptTotal": "Partidas exentas de IVA"
   },
   "workOrder": {
     "title": "Órdenes de trabajo",
@@ -187,7 +188,10 @@
     "workshop": "Taller",
     "type": "Tipo",
     "typeParts": "Repuestos",
-    "typeLabor": "Mano de obra"
+    "typeLabor": "Mano de obra",
+    "vat": "IVA",
+    "vatExempt": "Exento de IVA",
+    "noVatLabor": "Sin IVA"
   },
   "payment": {
     "title": "Pagos",
