@@ -39,54 +39,46 @@ function handleClick(event: MouseEvent): void {
 </script>
 
 <style scoped>
+/* Destructive action: quiet outline that fills on hover */
 .hazard-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--bi-space-1);
-  border: 2px solid #ef4444;
-  border-radius: var(--bi-radius);
-  font: var(--bi-label-bold);
-  letter-spacing: var(--bi-label-bold-letter-spacing);
-  text-transform: uppercase;
-  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.55);
+  border-radius: var(--bi-radius-md);
+  font: 500 14px/20px var(--bi-font-sans);
+  color: #f87171;
   background-color: transparent;
   cursor: pointer;
-  transition: background-image 0.2s ease, transform 0.1s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .hazard-button:hover:not(:disabled) {
-  background-image: repeating-linear-gradient(
-    45deg,
-    rgba(253, 224, 71, 0.15) 0,
-    rgba(253, 224, 71, 0.15) 8px,
-    rgba(15, 23, 42, 0.15) 8px,
-    rgba(15, 23, 42, 0.15) 16px
-  );
+  background-color: rgba(239, 68, 68, 0.1);
   border-color: #ef4444;
-  color: #ef4444;
 }
 
-.hazard-button:active:not(:disabled) {
-  transform: translateY(1px);
+.hazard-button:focus-visible {
+  outline: 2px solid #ef4444;
+  outline-offset: 2px;
 }
 
 .hazard-button--small {
   min-height: 28px;
-  padding: 0 var(--bi-space-1);
-  font-size: 12px;
+  padding: 0 10px;
+  font-size: 13px;
 }
 
 .hazard-button--medium {
-  min-height: var(--bi-touch-target);
+  min-height: 40px;
   padding: 0 var(--bi-space-2);
-  font-size: 14px;
 }
 
 .hazard-button--large {
-  min-height: 56px;
-  padding: 0 var(--bi-space-3);
-  font-size: 16px;
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: 15px;
 }
 
 .hazard-button:disabled,

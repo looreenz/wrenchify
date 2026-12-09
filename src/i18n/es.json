@@ -30,6 +30,8 @@
     "quotes": "Presupuestos",
     "workOrders": "Órdenes de trabajo",
     "settings": "Configuración"
+,
+    "section": "Gestión"
   },
   "customer": {
     "title": "Clientes",

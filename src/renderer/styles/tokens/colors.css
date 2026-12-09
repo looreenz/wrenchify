@@ -5,19 +5,19 @@
   --bi-surface-bright: #31394d;
   --bi-surface-container-lowest: #060e20;
   --bi-surface-container-low: #131b2e;
-  --bi-surface-container: #171f33;
+  --bi-surface-container: #131b2e;
   --bi-surface-container-high: #222a3d;
   --bi-surface-container-highest: #2d3449;
 
   /* On-surface */
   --bi-on-surface: #dae2fd;
-  --bi-on-surface-variant: #e2bfb0;
+  --bi-on-surface-variant: #b9c7e0;
   --bi-inverse-surface: #dae2fd;
   --bi-inverse-on-surface: #283044;
 
   /* Outlines */
-  --bi-outline: #a98a7d;
-  --bi-outline-variant: #5a4136;
+  --bi-outline: #2d3449;
+  --bi-outline-variant: #1f2940;
   --bi-surface-tint: #ffb693;
 
   /* Primary (Beta Orange) */
@@ -83,6 +83,18 @@
   /* Alpha variants */
   --bi-primary-container-alpha-9: rgba(255, 107, 0, 0.09);
   --bi-primary-container-alpha-20: rgba(255, 107, 0, 0.2);
+
+  /* Redesign (professional) additions */
+  --bi-surface-sidebar: #060e20;
+  --bi-surface-raised: #171f33;
+  --bi-surface-hover: #1b2439;
+  --bi-border-subtle: #1f2940;
+  --bi-text-muted: #8f9bb8;
+  --bi-on-primary-container-strong: #0b1326;
+  --bi-success-alpha-12: rgba(74, 222, 128, 0.12);
+  --bi-warning-alpha-12: rgba(253, 224, 71, 0.12);
+  --bi-error-alpha-12: rgba(255, 180, 171, 0.12);
+  --bi-primary-container-alpha-14: rgba(255, 107, 0, 0.14);
 
   /* Semantic aliases */
   --bi-bg: var(--bi-surface);

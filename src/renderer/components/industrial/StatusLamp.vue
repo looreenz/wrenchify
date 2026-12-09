@@ -38,10 +38,20 @@ const cssVariables = computed(() => ({
 </script>
 
 <style scoped>
+/* Status pill: tinted background, coloured dot and label */
 .status-lamp {
   display: inline-flex;
   align-items: center;
-  gap: var(--bi-space-1);
+  gap: 6px;
+  padding: 2px 10px 2px 8px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--status-lamp-color) 14%, transparent);
+  white-space: nowrap;
+}
+
+.status-lamp:not(:has(.status-lamp__label)) {
+  padding: 0;
+  background-color: transparent;
 }
 
 .status-lamp__indicator {
@@ -49,22 +59,21 @@ const cssVariables = computed(() => ({
   flex-shrink: 0;
   border-radius: 50%;
   background-color: var(--status-lamp-color);
-  box-shadow: 0 0 6px 1px var(--status-lamp-color);
 }
 
 .status-lamp--sm .status-lamp__indicator {
+  width: 6px;
+  height: 6px;
+}
+
+.status-lamp--md .status-lamp__indicator {
   width: 8px;
   height: 8px;
 }
 
-.status-lamp--md .status-lamp__indicator {
-  width: 12px;
-  height: 12px;
-}
-
 .status-lamp--lg .status-lamp__indicator {
-  width: 16px;
-  height: 16px;
+  width: 10px;
+  height: 10px;
 }
 
 .status-lamp--pulse .status-lamp__indicator {
@@ -72,20 +81,28 @@ const cssVariables = computed(() => ({
 }
 
 .status-lamp__label {
-  font: var(--bi-body-md);
-  color: var(--bi-on-surface);
+  font: 600 12px/20px var(--bi-font-sans);
+  color: var(--status-lamp-color);
+}
+
+.status-lamp--lg .status-lamp__label {
+  font-size: 13px;
 }
 
 @keyframes status-lamp-pulse {
   0%,
   100% {
     opacity: 1;
-    box-shadow: 0 0 6px 1px var(--status-lamp-color);
   }
 
   50% {
-    opacity: 0.6;
-    box-shadow: 0 0 12px 3px var(--status-lamp-color);
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-lamp--pulse .status-lamp__indicator {
+    animation: none;
   }
 }
 </style>

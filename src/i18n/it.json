@@ -30,6 +30,8 @@
     "quotes": "Preventivi",
     "workOrders": "Ordini di lavoro",
     "settings": "Impostazioni"
+,
+    "section": "Gestione"
   },
   "customer": {
     "title": "Clienti",
