@@ -55,7 +55,8 @@
       "created": "Cliente creado",
       "updated": "Cliente actualizado",
       "deleted": "Cliente eliminado",
-      "deleteConfirm": "¿Eliminar el cliente? También se eliminarán {count} vehículos asociados."
+      "deleteConfirm": "¿Eliminar el cliente? También se eliminarán {count} vehículos asociados.",
+      "deleteBlocked": "No se puede eliminar el cliente: tiene presupuestos u órdenes de trabajo registrados."
     },
     "list": {
       "searchPlaceholder": "Buscar por nombre, teléfono o email",
@@ -316,7 +317,8 @@
     "edit": "Editar pago",
     "validation": {
       "amountRequired": "El importe es obligatorio",
-      "amountPositive": "El importe debe ser mayor que cero"
+      "amountPositive": "El importe debe ser mayor que cero",
+      "exceedsBalance": "El importe supera el saldo pendiente ({balance})"
     }
   },
   "settings": {

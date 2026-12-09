@@ -147,8 +147,26 @@ export function update(id: number, data: CustomerUpdate): Customer {
   return customer
 }
 
+// Quotes and work orders are billing history (ON DELETE RESTRICT): a customer
+// who has any cannot be deleted. The renderer matches this code.
+export const CUSTOMER_HAS_HISTORY = 'CUSTOMER_HAS_HISTORY'
+
+export function hasHistory(id: number): boolean {
+  const db = getDatabase()
+  const row = db
+    .prepare(
+      `SELECT EXISTS(SELECT 1 FROM quotes WHERE customer_id = ?)
+           OR EXISTS(SELECT 1 FROM work_orders WHERE customer_id = ?) AS found`
+    )
+    .get(id, id) as { found: number }
+  return row.found === 1
+}
+
 export function remove(id: number): void {
   const db = getDatabase()
+  if (hasHistory(id)) {
+    throw new Error(CUSTOMER_HAS_HISTORY)
+  }
   const result = db.prepare('DELETE FROM customers WHERE id = ?').run(id)
   if (result.changes === 0) {
     throw new Error(`Customer ${id} not found`)
