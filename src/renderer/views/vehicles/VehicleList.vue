@@ -1,54 +1,89 @@
 <template>
   <div class="vehicle-list">
-    <div class="page-header">
+    <header class="bi-page-header">
       <h1>{{ $t('vehicle.title') }}</h1>
-      <n-button type="primary" @click="handleCreate">
-        {{ $t('app.new') }}
+      <n-button type="primary" data-testid="vehicle-new" @click="handleCreate">
+        <template #icon><Plus :size="16" /></template>
+        {{ $t('vehicle.new') }}
       </n-button>
-    </div>
+    </header>
 
-    <div class="filters">
-      <n-input
-        v-model:value="searchQuery"
-        :placeholder="$t('vehicle.searchPlaceholder')"
-        clearable
-        class="search-input"
-      />
-      <n-select
-        v-model:value="selectedCustomerId"
-        :options="customerOptions"
-        :placeholder="$t('vehicle.filterByCustomer')"
-        clearable
-        class="customer-filter"
-      />
-    </div>
+    <section class="bi-panel">
+      <div class="bi-toolbar">
+        <span class="bi-panel__subtitle">{{ $t('vehicle.list.range', { total: filteredVehicles.length }) }}</span>
+        <n-input
+          v-model:value="searchQuery"
+          :placeholder="$t('vehicle.list.searchPlaceholder')"
+          :aria-label="$t('vehicle.list.searchPlaceholder')"
+          clearable
+          class="search-input"
+        >
+          <template #prefix><Search :size="16" aria-hidden="true" /></template>
+        </n-input>
+      </div>
 
-    <n-data-table
-      :columns="columns"
-      :data="filteredVehicles"
-      :loading="vehicleStore.loading"
-      :row-key="(row) => row.id"
-      striped
-      class="vehicle-table"
-    />
-
-    <n-empty v-if="filteredVehicles.length === 0" :description="$t('app.empty')" />
+      <n-spin :show="vehicleStore.loading">
+        <p v-if="filteredVehicles.length === 0" class="bi-panel__empty">{{ $t('vehicle.list.empty') }}</p>
+        <div v-else class="bi-table-scroll">
+          <table class="bi-table bi-table--clickable vehicle-table">
+            <thead>
+              <tr>
+                <th scope="col">{{ $t('vehicle.list.vehicle') }}</th>
+                <th scope="col">{{ $t('vehicle.licensePlate') }}</th>
+                <th scope="col">{{ $t('vehicle.year') }}</th>
+                <th scope="col">{{ $t('vehicle.list.owner') }}</th>
+                <th scope="col" class="actions-col"><span class="bi-sr-only">{{ $t('app.actions') }}</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="vehicle in filteredVehicles" :key="vehicle.id" @click="handleOpen(vehicle)">
+                <th scope="row">
+                  <span class="bi-name-cell">
+                    <span class="bi-avatar bi-avatar--square" aria-hidden="true"><Car :size="18" /></span>
+                    <span class="bi-cell-stack">
+                      <span class="vehicle-name">{{ vehicleName(vehicle) }}</span>
+                      <span v-if="vehicle.vin" class="bi-cell-sub bi-mono">{{ vehicle.vin }}</span>
+                    </span>
+                  </span>
+                </th>
+                <td><span class="bi-plate">{{ vehicle.license_plate }}</span></td>
+                <td class="bi-muted">{{ vehicle.year ?? '—' }}</td>
+                <td>
+                  <button type="button" class="owner-link" @click.stop="openCustomer(vehicle.customer_id)">
+                    {{ customerName(vehicle.customer_id) }}
+                  </button>
+                </td>
+                <td class="actions-col" @click.stop>
+                  <div class="row-actions">
+                    <n-button size="small" quaternary :aria-label="$t('app.edit')" @click="handleEdit(vehicle)">
+                      <template #icon><Pencil :size="16" /></template>
+                    </n-button>
+                    <n-button
+                      size="small"
+                      quaternary
+                      type="error"
+                      :aria-label="$t('app.delete')"
+                      @click="handleDelete(vehicle)"
+                    >
+                      <template #icon><Trash2 :size="16" /></template>
+                    </n-button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </n-spin>
+    </section>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, h, onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import {
-  NButton,
-  NDataTable,
-  NEmpty,
-  NInput,
-  NSelect
-} from 'naive-ui'
-import type { DataTableColumns } from 'naive-ui'
-import { Pencil, Trash2, Clock } from 'lucide-vue-next'
+import { NButton, NInput, NSpin } from 'naive-ui'
+import { Car, Pencil, Plus, Search, Trash2 } from 'lucide-vue-next'
 import { useVehicleStore } from '../../stores/vehicles'
 import { useCustomerStore } from '../../stores/customers'
 import type { Vehicle } from '../../../shared/types'
@@ -59,137 +94,50 @@ const vehicleStore = useVehicleStore()
 const customerStore = useCustomerStore()
 
 const searchQuery = ref('')
-const selectedCustomerId = ref<number | null>(null)
 
 onMounted(() => {
   void vehicleStore.load()
   void customerStore.load()
 })
 
-const customerMap = computed(() => {
-  const map = new Map<number, string>()
-  for (const c of customerStore.customers) {
-    const name = `${c.first_name ?? ''} ${c.last_name}`.trim()
-    map.set(c.id, name)
-  }
-  return map
-})
+const customerById = computed(() => new Map(customerStore.customers.map((c) => [c.id, c])))
 
-const customerOptions = computed(() => [
-  { label: t('vehicle.allCustomers'), value: null },
-  ...customerStore.customers.map((c) => ({
-    label: `${c.first_name ?? ''} ${c.last_name}`.trim(),
-    value: c.id
-  }))
-])
-
-const columns = computed<DataTableColumns<Vehicle>>(() => [
-  {
-    title: t('vehicle.licensePlate'),
-    key: 'license_plate',
-    sorter: (a, b) => a.license_plate.localeCompare(b.license_plate),
-    render: (row) => h('span', { class: 'mono-text' }, row.license_plate)
-  },
-  {
-    title: t('vehicle.make'),
-    key: 'make',
-    sorter: (a, b) => (a.make ?? '').localeCompare(b.make ?? '')
-  },
-  {
-    title: t('vehicle.model'),
-    key: 'model',
-    sorter: (a, b) => a.model.localeCompare(b.model)
-  },
-  {
-    title: t('vehicle.year'),
-    key: 'year',
-    sorter: (a, b) => (a.year ?? 0) - (b.year ?? 0)
-  },
-  {
-    title: t('vehicle.customer'),
-    key: 'customer_id',
-    render: (row) => customerMap.value.get(row.customer_id) ?? ''
-  },
-  {
-    title: t('app.actions'),
-    key: 'actions',
-    render: renderActions
-  }
-])
-
-function renderActions(row: Vehicle) {
-  return h('div', { class: 'row-actions' }, [
-    h(
-      NButton,
-      {
-        size: 'small',
-        quaternary: true,
-        title: t('vehicle.timeline'),
-        onClick: () => handleTimeline(row)
-      },
-      { icon: () => h(Clock, { size: 16 }) }
-    ),
-    h(
-      NButton,
-      {
-        size: 'small',
-        quaternary: true,
-        title: t('app.edit'),
-        onClick: () => handleEdit(row)
-      },
-      { icon: () => h(Pencil, { size: 16 }) }
-    ),
-    h(
-      NButton,
-      {
-        size: 'small',
-        quaternary: true,
-        type: 'error',
-        title: t('app.delete'),
-        onClick: () => void handleDelete(row)
-      },
-      { icon: () => h(Trash2, { size: 16 }) }
-    )
-  ])
+function customerName(id: number): string {
+  const customer = customerById.value.get(id)
+  return customer ? `${customer.first_name ?? ''} ${customer.last_name}`.trim() : ''
 }
 
-const filteredVehicles = computed(() => {
-  let result = vehicleStore.vehicles
+function vehicleName(vehicle: Vehicle): string {
+  return `${vehicle.make ?? ''} ${vehicle.model}`.trim()
+}
+
+const filteredVehicles = computed<Vehicle[]>(() => {
   const query = searchQuery.value.trim().toLowerCase()
-  if (query) {
-    result = result.filter((v) => {
-      const searchText = `${v.license_plate} ${v.make ?? ''} ${v.model}`.toLowerCase()
-      return searchText.includes(query)
-    })
-  }
-  if (selectedCustomerId.value !== null) {
-    result = result.filter((v) => v.customer_id === selectedCustomerId.value)
-  }
-  return result
+  const sorted = [...vehicleStore.vehicles].sort((a, b) => vehicleName(a).localeCompare(vehicleName(b)))
+  if (!query) return sorted
+  return sorted.filter((v) =>
+    [v.license_plate, vehicleName(v), v.vin ?? '', customerName(v.customer_id)].join(' ').toLowerCase().includes(query)
+  )
 })
 
 function handleCreate(): void {
-  if (selectedCustomerId.value !== null) {
-    void router.push({
-      name: 'VehicleCreate',
-      query: { customerId: String(selectedCustomerId.value) }
-    })
-  } else {
-    void router.push({ name: 'VehicleCreate' })
-  }
+  void router.push({ name: 'VehicleCreate' })
+}
+
+function handleOpen(row: Vehicle): void {
+  void router.push({ name: 'VehicleDetail', params: { id: String(row.id) } })
 }
 
 function handleEdit(row: Vehicle): void {
   void router.push({ name: 'VehicleEdit', params: { id: String(row.id) } })
 }
 
-function handleTimeline(row: Vehicle): void {
-  void router.push({ name: 'VehicleTimeline', params: { id: String(row.id) } })
+function openCustomer(id: number): void {
+  void router.push({ name: 'CustomerDetail', params: { id: String(id) } })
 }
 
 async function handleDelete(row: Vehicle): Promise<void> {
-  const confirmed = window.confirm(t('vehicle.messages.deleteConfirm'))
-  if (!confirmed) return
+  if (!window.confirm(t('vehicle.messages.deleteConfirm'))) return
   try {
     await vehicleStore.remove(row.id)
   } catch (err) {
@@ -204,48 +152,30 @@ async function handleDelete(row: Vehicle): Promise<void> {
 </script>
 
 <style scoped>
-.vehicle-list {
-  max-width: 1200px;
-}
-
-.page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--bi-space-2);
-}
-
-.page-header h1 {
-  margin: 0;
-  font-size: 1.5rem;
-}
-
-.filters {
-  display: flex;
-  gap: var(--bi-space-2);
-  margin-bottom: var(--bi-space-2);
-}
-
 .search-input {
-  max-width: 400px;
-  flex: 1;
-}
-
-.customer-filter {
-  max-width: 280px;
-  flex: 1;
+  width: 340px;
+  max-width: 100%;
 }
 
 .vehicle-table {
-  background-color: var(--bi-surface-container);
+  min-width: 720px;
 }
 
-.mono-text {
-  font: var(--bi-data-mono);
+.vehicle-name {
+  font-weight: 500;
 }
 
-.row-actions {
-  display: flex;
-  gap: var(--bi-space-1);
+.owner-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--bi-on-surface);
+  text-align: left;
+  cursor: pointer;
+}
+
+.owner-link:hover {
+  color: var(--bi-primary);
 }
 </style>

@@ -42,7 +42,10 @@ export default defineConfig({
   },
   renderer: {
     build: {
-      outDir: resolve(__dirname, 'out/renderer')
+      outDir: resolve(__dirname, 'out/renderer'),
+      // Keep fonts as files: the CSP (default-src 'self') blocks data: URIs
+      assetsInlineLimit: (filePath: string): boolean | undefined =>
+        /\.(woff2?|ttf|otf)$/.test(filePath) ? false : undefined
     },
     plugins: [vue()],
     resolve: {

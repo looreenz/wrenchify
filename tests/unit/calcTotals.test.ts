@@ -116,4 +116,57 @@ describe('calcTotals', () => {
     expect(totals.parts_total).toBe(108.9) // 90 * 1.21
     expect(totals.net_profit).toBe(126.3) // 90 + 108.9 - 72.6
   })
+
+  describe('VAT-exempt items', () => {
+    it('adds exempt parts at face value without VAT on customer or workshop side', () => {
+      const totals = calcTotals(
+        [{ description: 'Alignment (external)', quantity: 1, customer_price: 60, workshop_price: 50, item_type: 'parts', vat_exempt: true }],
+        0,
+        0,
+        0.22
+      )
+
+      expect(totals.vat_amount).toBe(0)
+      expect(totals.exempt_subtotal).toBe(60)
+      expect(totals.parts_total).toBe(60)
+      expect(totals.customer_total).toBe(60)
+      expect(totals.workshop_total).toBe(50)
+      expect(totals.net_profit).toBe(10)
+    })
+
+    it('mixes taxed and exempt parts with labor', () => {
+      const totals = calcTotals(
+        [
+          { description: 'Pads', quantity: 1, customer_price: 68, workshop_price: 48, item_type: 'parts' },
+          { description: 'Discs', quantity: 2, customer_price: 54, workshop_price: 38, item_type: 'parts', vat_exempt: false },
+          { description: 'Brake fluid', quantity: 1, customer_price: 14.5, workshop_price: 9, item_type: 'parts' },
+          { description: 'Alignment', quantity: 1, customer_price: 60, workshop_price: 50, item_type: 'parts', vat_exempt: true }
+        ],
+        2.5,
+        40,
+        0.22
+      )
+
+      expect(totals.customer_subtotal).toBe(250.5) // 190.5 taxable + 60 exempt
+      expect(totals.exempt_subtotal).toBe(60)
+      expect(totals.vat_amount).toBe(41.91) // 190.5 * 0.22
+      expect(totals.parts_total).toBe(292.41) // 232.41 + 60
+      expect(totals.labor_subtotal).toBe(100)
+      expect(totals.customer_total).toBe(392.41)
+      expect(totals.workshop_total).toBe(212.26) // 133 * 1.22 + 50
+      expect(totals.net_profit).toBe(180.15)
+    })
+
+    it('ignores vat_exempt on labor items (labor is never taxed)', () => {
+      const totals = calcTotals(
+        [{ description: 'Labor', quantity: 1, customer_price: 0, workshop_price: 0, item_type: 'labor', vat_exempt: true }],
+        0,
+        40,
+        0.22
+      )
+
+      expect(totals.exempt_subtotal).toBe(0)
+      expect(totals.customer_total).toBe(40)
+    })
+  })
 })

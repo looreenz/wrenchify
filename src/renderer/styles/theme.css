@@ -1,5 +1,7 @@
 /* Beta Industrial design token barrel */
+@import './fonts.css';
 @import './tokens/colors.css';
 @import './tokens/typography.css';
 @import './tokens/spacing.css';
 @import './tokens/borders.css';
+@import './components.css';

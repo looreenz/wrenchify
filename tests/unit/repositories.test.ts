@@ -20,6 +20,7 @@ function createTestDatabase(): Database.Database {
 
   database.exec(loadMigration('001_initial.sql'))
   database.exec(loadMigration('002_dual_pricing.sql'))
+  database.exec(loadMigration('003_vat_exempt_items.sql'))
 
   return database
 }
@@ -164,6 +165,32 @@ describe('vehicle repository', () => {
     })
     expect(() => vehicleRepository.remove(vehicle.id)).toThrow()
   })
+
+  it('returns the service history with the customer total of each work order', () => {
+    const customer = seedCustomer()
+    const vehicle = seedVehicle(customer.id)
+    const older = workOrderRepository.create({
+      customer_id: customer.id,
+      vehicle_id: vehicle.id,
+      date_in: '2026-03-14',
+      mileage_in: 128400,
+      labor_hours: 2,
+      hourly_rate: 40
+    })
+    const newer = workOrderRepository.create({
+      customer_id: customer.id,
+      vehicle_id: vehicle.id,
+      date_in: '2026-09-02',
+      labor_hours: 1,
+      hourly_rate: 40
+    })
+
+    const timeline = vehicleRepository.getTimeline(vehicle.id)
+
+    expect(timeline.map((entry) => entry.id)).toEqual([newer.id, older.id])
+    expect(timeline[1].total_cost).toBe(80)
+    expect(timeline[1].mileage_in).toBe(128400)
+  })
 })
 
 describe('quote repository', () => {
@@ -277,6 +304,48 @@ describe('quote repository', () => {
     expect(workOrderItems[0].description).toBe('Brake pads')
     expect(workOrderItems[0].customer_price).toBe(100)
     expect(workOrderItems[0].workshop_price).toBe(70)
+  })
+
+  it('stores vat_exempt items, excludes them from VAT and copies the flag on conversion', () => {
+    const customer = seedCustomer()
+    const vehicle = seedVehicle(customer.id)
+    const quote = quoteRepository.create({ customer_id: customer.id, vehicle_id: vehicle.id })
+
+    const taxed = quoteRepository.addLineItem(quote.id, {
+      description: 'Brake pads',
+      quantity: 1,
+      customer_price: 100,
+      workshop_price: 70,
+      item_type: 'parts'
+    })
+    const exempt = quoteRepository.addLineItem(quote.id, {
+      description: 'Alignment (external)',
+      quantity: 1,
+      customer_price: 60,
+      workshop_price: 50,
+      item_type: 'parts',
+      vat_exempt: true
+    })
+
+    expect(taxed.vat_exempt).toBe(false)
+    expect(exempt.vat_exempt).toBe(true)
+
+    const withExempt = quoteRepository.getById(quote.id)
+    // 100 * 1.21 + 60 = 181; workshop 70 * 1.21 + 50 = 134.7
+    expect(withExempt?.customer_total).toBe(181)
+    expect(withExempt?.workshop_total).toBe(134.7)
+
+    const toggled = quoteRepository.updateLineItem(exempt.id, { vat_exempt: false })
+    expect(toggled.vat_exempt).toBe(false)
+    // (100 + 60) * 1.21 = 193.6
+    expect(quoteRepository.getById(quote.id)?.customer_total).toBe(193.6)
+
+    quoteRepository.updateLineItem(exempt.id, { vat_exempt: true })
+    quoteRepository.update(quote.id, { status: 'accepted' })
+    const workOrder = quoteRepository.convert(quote.id)
+    const items = workOrderRepository.getLineItems(workOrder.id)
+    expect(items.map((i) => i.vat_exempt)).toEqual([false, true])
+    expect(workOrder.customer_total).toBe(181)
   })
 
   it('rejects conversion of non-accepted quotes', () => {

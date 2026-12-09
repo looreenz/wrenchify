@@ -24,11 +24,13 @@
     "no": "No"
   },
   "nav": {
+    "dashboard": "Dashboard",
     "customers": "Clienti",
     "vehicles": "Veicoli",
     "quotes": "Preventivi",
     "workOrders": "Ordini di lavoro",
-    "settings": "Impostazioni"
+    "settings": "Impostazioni",
+    "section": "Gestione"
   },
   "customer": {
     "title": "Clienti",
@@ -54,6 +56,30 @@
       "updated": "Cliente aggiornato",
       "deleted": "Cliente eliminato",
       "deleteConfirm": "Eliminare il cliente? Verranno eliminati anche {count} veicoli associati."
+    },
+    "list": {
+      "searchPlaceholder": "Cerca per nome, telefono o email",
+      "empty": "Nessun cliente",
+      "range": "{total} clienti",
+      "name": "Nome",
+      "contact": "Contatti",
+      "language": "Lingua"
+    },
+    "view": {
+      "contact": "Contatti",
+      "vehicles": "Veicoli",
+      "quotes": "Preventivi",
+      "workOrders": "Ordini di lavoro",
+      "addVehicle": "Aggiungi veicolo",
+      "newQuote": "Nuovo preventivo",
+      "billed": "Fatturato",
+      "orders": "Ordini",
+      "unpaid": "Da saldare",
+      "noVehicles": "Nessun veicolo registrato",
+      "noQuotes": "Nessun preventivo",
+      "noWorkOrders": "Nessun ordine di lavoro",
+      "details": "Dati del cliente",
+      "preferences": "Preferenze"
     }
   },
   "vehicle": {
@@ -85,6 +111,27 @@
       "deleted": "Veicolo eliminato",
       "deleteConfirm": "Eliminare il veicolo? Gli ordini di lavoro associati ne impediranno l'eliminazione.",
       "cannotDeleteWithWorkOrders": "Impossibile eliminare il veicolo: esistono ordini di lavoro associati. Elimina prima gli ordini di lavoro."
+    },
+    "list": {
+      "searchPlaceholder": "Cerca per targa, marca, modello o cliente",
+      "empty": "Nessun veicolo",
+      "range": "{total} veicoli",
+      "vehicle": "Veicolo",
+      "owner": "Proprietario"
+    },
+    "view": {
+      "owner": "Proprietario",
+      "details": "Dati del veicolo",
+      "history": "Storico interventi",
+      "visits": "Interventi",
+      "spent": "Speso totale",
+      "lastMileage": "Ultimi km",
+      "lastVisit": "Ultimo ingresso",
+      "newQuote": "Nuovo preventivo",
+      "newWorkOrder": "Nuovo ordine",
+      "noHistory": "Nessun intervento registrato",
+      "km": "{km} km",
+      "identity": "Identificazione"
     }
   },
   "quote": {
@@ -120,6 +167,7 @@
     },
     "message": {
       "copy": "Copia messaggio",
+      "sendWhatsApp": "Invia con WhatsApp",
       "copied": "Messaggio copiato",
       "copyError": "Impossibile copiare il messaggio",
       "greeting": "Ciao {name},",
@@ -133,6 +181,43 @@
       "totalLabel": "Totale",
       "notesLabel": "Note",
       "closing": "Un saluto"
+    },
+    "vatExemptTotal": "Voci esenti IVA",
+    "list": {
+      "drafts": "Bozze",
+      "accepted": "Accettati",
+      "rejected": "Rifiutati",
+      "openValue": "Valore aperto",
+      "openValueHint": "Bozze e accettati non ancora convertiti",
+      "all": "Tutti",
+      "filterByStatus": "Filtra per stato",
+      "searchPlaceholder": "Cerca per numero, cliente o targa",
+      "range": "{from}–{to} di {total} preventivi",
+      "previous": "Precedente",
+      "next": "Successivo",
+      "empty": "Nessun preventivo",
+      "profit": "Utile",
+      "total": "Totale cliente"
+    },
+    "view": {
+      "title": "Preventivo",
+      "createdOn": "Creato il {date}",
+      "accept": "Accetta",
+      "reject": "Rifiuta",
+      "itemsTitle": "Ricambi e servizi",
+      "itemsHint": "IVA {rate}% sui ricambi · le voci esenti sono già IVA inclusa",
+      "subtotal": "Subtotale voci (prima dell'IVA)",
+      "laborTitle": "Manodopera",
+      "laborHint": "Senza IVA",
+      "summary": "Riepilogo",
+      "taxable": "Voci con IVA (imponibile)",
+      "vatLine": "IVA {rate}%",
+      "messageTitle": "Messaggio al cliente",
+      "languages": {
+        "it": "italiano",
+        "es": "spagnolo"
+      },
+      "language": "lingua: {lang}"
     }
   },
   "workOrder": {
@@ -172,6 +257,31 @@
     "validation": {
       "vehicleRequired": "Il veicolo è obbligatorio",
       "mileageOutGreater": "I km di uscita devono essere maggiori o uguali a quelli di ingresso"
+    },
+    "list": {
+      "pending": "In attesa",
+      "partial": "Parziali",
+      "paid": "Pagati",
+      "unpaidValue": "Da saldare",
+      "unpaidValueHint": "Totale degli ordini non ancora pagati per intero",
+      "all": "Tutti",
+      "filterByStatus": "Filtra per stato pagamento",
+      "searchPlaceholder": "Cerca per numero, cliente o targa",
+      "range": "{from}–{to} di {total} ordini",
+      "previous": "Precedente",
+      "next": "Successivo",
+      "empty": "Nessun ordine di lavoro",
+      "total": "Totale cliente",
+      "profit": "Utile"
+    },
+    "view": {
+      "title": "Ordine",
+      "customerVehicle": "Cliente e veicolo",
+      "visit": "Ingresso e uscita",
+      "work": "Lavoro",
+      "summary": "Riepilogo",
+      "fromQuote": "Da preventivo",
+      "laborHint": "Senza IVA"
     }
   },
   "lineItem": {
@@ -186,7 +296,10 @@
     "workshop": "Officina",
     "type": "Tipo",
     "typeParts": "Ricambi",
-    "typeLabor": "Lavoro"
+    "typeLabor": "Lavoro",
+    "vat": "IVA",
+    "vatExempt": "Esente IVA",
+    "noVatLabor": "No IVA"
   },
   "payment": {
     "title": "Pagamenti",
@@ -222,6 +335,22 @@
     "validation": {
       "hourlyRatePositive": "La tariffa oraria deve essere maggiore o uguale a zero",
       "vatRateRange": "L'IVA deve essere compreso tra 0% e 100%"
+    },
+    "view": {
+      "subtitle": "Le modifiche vengono salvate automaticamente",
+      "saved": "Salvato",
+      "shop": "Officina",
+      "shopHint": "Il nome appare nei messaggi inviati ai clienti",
+      "pricing": "Prezzi e IVA",
+      "rateHint": "Valore iniziale per preventivi e ordini di lavoro",
+      "vatHint": "L'IVA si applica solo ai ricambi, non alla manodopera",
+      "language": "Lingua",
+      "languageHint": "Lingua dell'interfaccia. I messaggi ai clienti usano la lingua di ciascun cliente.",
+      "backup": "Backup e dati",
+      "exportHint": "Salva una copia completa del database in un file",
+      "restoreHint": "Sostituisce tutti i dati attuali con quelli di un backup",
+      "restoreConfirm": "Ripristinare un backup? Tutti i dati attuali verranno sostituiti.",
+      "perHour": "/ora"
     }
   },
   "update": {
@@ -232,6 +361,53 @@
     "version": "Versione {version} disponibile",
     "download": "Scarica aggiornamento",
     "restart": "Riavvia per aggiornare"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "kpis": {
+      "monthlyProfit": "Profitto mensile",
+      "monthlyRevenue": "Ricavo mensile",
+      "pendingWorkOrders": "Ordini di lavoro in sospeso",
+      "quoteConversionRate": "Tasso di conversione preventivi"
+    },
+    "trend": {
+      "title": "Andamento ricavi",
+      "months": [
+        "Gennaio",
+        "Febbraio",
+        "Marzo",
+        "Aprile",
+        "Maggio",
+        "Giugno",
+        "Luglio",
+        "Agosto",
+        "Settembre",
+        "Ottobre",
+        "Novembre",
+        "Dicembre"
+      ]
+    },
+    "empty": "Nessun dato disponibile",
+    "error": {
+      "title": "Errore nel caricamento dei dati"
+    },
+    "mom": {
+      "current": "Mese corrente",
+      "previous": "Mese precedente",
+      "change": "Variazione"
+    },
+    "vsPrevious": "vs mese precedente",
+    "viewAll": "Vedi tutti",
+    "today": "Oggi",
+    "trendSubtitle": "Ultimi 12 mesi, mese corrente evidenziato",
+    "drafts": {
+      "title": "Preventivi in bozza",
+      "empty": "Nessun preventivo in bozza"
+    },
+    "unpaid": {
+      "title": "Ordini da saldare",
+      "empty": "Tutti gli ordini sono saldati"
+    }
   },
   "common": {
     "close": "Chiudi",

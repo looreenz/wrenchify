@@ -24,9 +24,24 @@ onMounted(() => {
 <style>
 body {
   margin: 0;
-  font-family: var(--bi-font-sans);
+  font: var(--bi-body-md);
   background-color: var(--bi-bg);
   color: var(--bi-text);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv11', 'ss01';
+}
+
+/* Figures line up in columns */
+.n-data-table td,
+.n-statistic-value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Page headers shared by all views */
+.page-header h1 {
+  font: var(--bi-headline-lg);
+  letter-spacing: var(--bi-headline-lg-letter-spacing);
+  color: var(--bi-on-surface);
 }
 
 * {

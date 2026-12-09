@@ -1,8 +1,21 @@
 <template>
   <div class="vehicle-form">
-    <div class="page-header">
-      <h1>{{ pageTitle }}</h1>
-    </div>
+    <header class="bi-page-header">
+      <div class="bi-page-header__titles">
+        <button type="button" class="bi-back-link" @click="handleCancel">
+          <ChevronLeft :size="14" aria-hidden="true" />
+          {{ $t('vehicle.title') }}
+        </button>
+        <h1>{{ pageTitle }}</h1>
+      </div>
+      <div class="bi-page-header__actions">
+        <n-button @click="handleCancel">{{ $t('app.cancel') }}</n-button>
+        <n-button type="primary" data-testid="vehicle-save" @click="handleSave">
+          <template #icon><Save :size="16" /></template>
+          {{ $t('app.save') }}
+        </n-button>
+      </div>
+    </header>
 
     <n-spin :show="loading">
       <n-form
@@ -10,69 +23,73 @@
         :model="formValue"
         :rules="rules"
         label-placement="top"
-        class="form"
+        class="bi-form-stack"
       >
-        <n-form-item :label="$t('vehicle.customer')" path="customer_id">
-          <n-select
-            v-model:value="formValue.customer_id"
-            :disabled="isReadOnly || customerLocked"
-            :options="customerOptions"
-            :placeholder="$t('vehicle.customer')"
-          />
-        </n-form-item>
-
-        <div class="form-row">
-          <n-form-item :label="$t('vehicle.licensePlate')" path="license_plate">
-          <n-input
-            v-model:value="formValue.license_plate"
-            :disabled="isReadOnly"
-            :placeholder="$t('vehicle.licensePlate')"
-            :input-props="{ 'data-testid': 'vehicle-license-plate', class: 'mono-input' }"
-          />
-          </n-form-item>
-          <n-form-item :label="$t('vehicle.year')" path="year">
-            <n-input-number
-              v-model:value="formValue.year"
-              :disabled="isReadOnly"
-              :placeholder="$t('vehicle.year')"
-              :min="1900"
-              :max="currentYear"
-              clearable
-              class="year-input"
+        <IndustrialCard :title="$t('vehicle.view.owner')">
+          <n-form-item :label="$t('vehicle.customer')" path="customer_id">
+            <n-select
+              v-model:value="formValue.customer_id"
+              :disabled="isReadOnly || customerLocked"
+              :options="customerOptions"
+              :placeholder="$t('vehicle.customer')"
+              filterable
             />
           </n-form-item>
-        </div>
+        </IndustrialCard>
 
-        <div class="form-row">
-          <n-form-item :label="$t('vehicle.make')" path="make">
-            <n-input
-              v-model:value="formValue.make"
-              :disabled="isReadOnly"
-              :placeholder="$t('vehicle.make')"
-              :input-props="{ 'data-testid': 'vehicle-make' }"
-            />
-          </n-form-item>
-          <n-form-item :label="$t('vehicle.model')" path="model">
-            <n-input
-              v-model:value="formValue.model"
-              :disabled="isReadOnly"
-              :placeholder="$t('vehicle.model')"
-              :input-props="{ 'data-testid': 'vehicle-model' }"
-            />
-          </n-form-item>
-        </div>
+        <IndustrialCard :title="$t('vehicle.view.identity')">
+          <div class="bi-field-grid">
+            <n-form-item :label="$t('vehicle.licensePlate')" path="license_plate">
+              <n-input
+                v-model:value="formValue.license_plate"
+                :disabled="isReadOnly"
+                :placeholder="$t('vehicle.licensePlate')"
+                :input-props="{ 'data-testid': 'vehicle-license-plate', class: 'mono-input' }"
+              />
+            </n-form-item>
+            <n-form-item :label="$t('vehicle.vin')" path="vin">
+              <n-input
+                v-model:value="formValue.vin"
+                :disabled="isReadOnly"
+                :placeholder="$t('vehicle.vin')"
+                :maxlength="17"
+                :input-props="{ class: 'mono-input' }"
+              />
+            </n-form-item>
+          </div>
+          <div class="bi-field-grid">
+            <n-form-item :label="$t('vehicle.make')" path="make">
+              <n-input
+                v-model:value="formValue.make"
+                :disabled="isReadOnly"
+                :placeholder="$t('vehicle.make')"
+                :input-props="{ 'data-testid': 'vehicle-make' }"
+              />
+            </n-form-item>
+            <n-form-item :label="$t('vehicle.model')" path="model">
+              <n-input
+                v-model:value="formValue.model"
+                :disabled="isReadOnly"
+                :placeholder="$t('vehicle.model')"
+                :input-props="{ 'data-testid': 'vehicle-model' }"
+              />
+            </n-form-item>
+            <n-form-item :label="$t('vehicle.year')" path="year">
+              <n-input-number
+                v-model:value="formValue.year"
+                :disabled="isReadOnly"
+                :placeholder="$t('vehicle.year')"
+                :min="1900"
+                :max="currentYear"
+                :show-button="false"
+                clearable
+                class="full-width"
+              />
+            </n-form-item>
+          </div>
+        </IndustrialCard>
 
-        <n-form-item :label="$t('vehicle.vin')" path="vin">
-          <n-input
-            v-model:value="formValue.vin"
-            :disabled="isReadOnly"
-            :placeholder="$t('vehicle.vin')"
-            :maxlength="17"
-            :input-props="{ class: 'mono-input' }"
-          />
-        </n-form-item>
-
-        <n-form-item :label="$t('vehicle.notes')" path="notes">
+        <IndustrialCard :title="$t('vehicle.notes')">
           <n-input
             v-model:value="formValue.notes"
             type="textarea"
@@ -80,26 +97,7 @@
             :placeholder="$t('vehicle.notes')"
             :rows="4"
           />
-        </n-form-item>
-
-        <div class="form-actions">
-          <n-button v-if="!isReadOnly" type="primary" @click="handleSave">
-            {{ $t('app.save') }}
-          </n-button>
-          <n-button v-if="isReadOnly" type="primary" @click="handleEdit">
-            {{ $t('app.edit') }}
-          </n-button>
-          <HazardButton
-            v-if="vehicleId !== null"
-            size="small"
-            @click="handleDelete"
-          >
-            {{ $t('app.delete') }}
-          </HazardButton>
-          <n-button @click="handleCancel">
-            {{ $t('app.cancel') }}
-          </n-button>
-        </div>
+        </IndustrialCard>
       </n-form>
     </n-spin>
   </div>
@@ -121,7 +119,8 @@ import {
 } from 'naive-ui'
 import { useVehicleStore } from '../../stores/vehicles'
 import { useCustomerStore } from '../../stores/customers'
-import HazardButton from '../../components/industrial/HazardButton.vue'
+import { ChevronLeft, Save } from 'lucide-vue-next'
+import IndustrialCard from '../../components/industrial/IndustrialCard.vue'
 import type { VehicleCreate, VehicleUpdate } from '../../../shared/types'
 
 const route = useRoute()
@@ -139,14 +138,11 @@ const vehicleId = computed(() => {
   const id = route.params.id
   return id ? Number(id) : null
 })
-const isReadOnly = computed(() => route.name === 'VehicleDetail')
+// The detail route has its own view; this form only creates and edits
+const isReadOnly = computed(() => false)
 const isEdit = computed(() => route.name === 'VehicleEdit')
 
-const pageTitle = computed(() => {
-  if (isReadOnly.value) return t('vehicle.detail')
-  if (isEdit.value) return t('vehicle.edit')
-  return t('vehicle.new')
-})
+const pageTitle = computed(() => (isEdit.value ? t('vehicle.edit') : t('vehicle.new')))
 
 const formValue = reactive<VehicleCreate>({
   customer_id: null as unknown as number,
@@ -239,23 +235,12 @@ onMounted(async () => {
 })
 
 function handleCancel(): void {
-  void router.push({ name: 'VehicleList' })
-}
-
-function handleEdit(): void {
-  if (vehicleId.value !== null) {
-    void router.push({ name: 'VehicleEdit', params: { id: String(vehicleId.value) } })
-  }
-}
-
-async function handleDelete(): Promise<void> {
-  if (vehicleId.value === null) return
-  if (!window.confirm(t('vehicle.messages.deleteConfirm'))) return
-  try {
-    await vehicleStore.remove(vehicleId.value)
+  if (isEdit.value && vehicleId.value !== null) {
+    void router.push({ name: 'VehicleDetail', params: { id: String(vehicleId.value) } })
+  } else if (customerLocked.value) {
+    void router.push({ name: 'CustomerDetail', params: { id: String(formValue.customer_id) } })
+  } else {
     void router.push({ name: 'VehicleList' })
-  } catch {
-    window.alert(t('app.error'))
   }
 }
 
@@ -265,10 +250,11 @@ async function handleSave(): Promise<void> {
   try {
     if (isEdit.value && vehicleId.value !== null) {
       await vehicleStore.update(vehicleId.value, payload as VehicleUpdate)
+      void router.push({ name: 'VehicleDetail', params: { id: String(vehicleId.value) } })
     } else {
       await vehicleStore.create(payload as VehicleCreate)
+      void router.push({ name: 'VehicleList' })
     }
-    void router.push({ name: 'VehicleList' })
   } catch {
     window.alert(t('app.error'))
   }
@@ -289,41 +275,10 @@ function makePayload(): VehicleCreate {
 
 <style scoped>
 .vehicle-form {
-  max-width: 800px;
+  max-width: 880px;
 }
 
-.page-header {
-  margin-bottom: var(--bi-space-3);
-}
-
-.page-header h1 {
-  margin: 0;
-  font-size: 1.5rem;
-}
-
-.form {
-  background-color: var(--bi-surface-container-low);
-  padding: var(--bi-space-3);
-  border-radius: var(--bi-radius-lg);
-}
-
-.form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--bi-space-2);
-}
-
-.year-input {
+.full-width {
   width: 100%;
-}
-
-.mono-input {
-  font: var(--bi-data-mono);
-}
-
-.form-actions {
-  display: flex;
-  gap: var(--bi-space-2);
-  margin-top: var(--bi-space-3);
 }
 </style>

@@ -192,6 +192,8 @@ describe('LineItemsEditor', () => {
     expect(lastEvent[0].customer_total).toBe(121)
     expect(lastEvent[0].workshop_total).toBe(84.7)
     expect(lastEvent[0].net_profit).toBe(36.3)
+    // Profit is shown only in the document summary, which also counts labor
+    expect(wrapper.find('.profit-row').exists()).toBe(false)
   })
 
   it('hides workshop price columns when showWorkshopPrice is false', async () => {

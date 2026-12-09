@@ -30,6 +30,6 @@ describe('App theme integration', () => {
     const overrides = provider.props('themeOverrides')
     expect(overrides.common.primaryColor).toBe('#ff6b00')
     expect(overrides.common.bodyColor).toBe('#0b1326')
-    expect(overrides.Input.borderFocus).toBe('#ff6b00')
+    expect(overrides.Input.borderFocus).toBe('1px solid #ff6b00')
   })
 })

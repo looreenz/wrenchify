@@ -144,6 +144,7 @@ export interface QuoteItem {
   customer_price: number
   workshop_price: number
   item_type: WorkOrderItemType
+  vat_exempt: boolean
   created_at: string
   updated_at: string
 }
@@ -154,6 +155,7 @@ export interface QuoteItemCreate {
   customer_price?: number
   workshop_price?: number
   item_type?: WorkOrderItemType
+  vat_exempt?: boolean
 }
 
 export interface QuoteItemUpdate {
@@ -162,6 +164,7 @@ export interface QuoteItemUpdate {
   customer_price?: number
   workshop_price?: number
   item_type?: WorkOrderItemType
+  vat_exempt?: boolean
 }
 
 export interface Quote {
@@ -275,6 +278,7 @@ export interface WorkOrderItem {
   customer_price: number
   workshop_price: number
   item_type: WorkOrderItemType
+  vat_exempt: boolean
   created_at: string
   updated_at: string
 }
@@ -285,6 +289,7 @@ export interface WorkOrderItemCreate {
   customer_price?: number
   workshop_price?: number
   item_type?: WorkOrderItemType
+  vat_exempt?: boolean
 }
 
 export interface WorkOrderItemUpdate {
@@ -293,6 +298,7 @@ export interface WorkOrderItemUpdate {
   customer_price?: number
   workshop_price?: number
   item_type?: WorkOrderItemType
+  vat_exempt?: boolean
 }
 
 export interface Payment {
@@ -340,10 +346,43 @@ export interface DocumentTotals {
   workshop_subtotal: number
   labor_subtotal: number
   vat_amount: number
+  exempt_subtotal: number
   customer_total: number
   workshop_total: number
   parts_total: number
   net_profit: number
+}
+
+export interface DateRange {
+  start: string
+  end: string
+}
+
+export interface KPIValue {
+  current: number
+  previous: number | null
+  delta: number | null
+  deltaPercent: number | null
+}
+
+export interface ConversionRateValue {
+  current: number | null
+  previous: number | null
+  delta: number | null
+  deltaPercent: number | null
+}
+
+export interface DashboardKPIs {
+  profit: KPIValue
+  revenue: KPIValue
+  pendingWorkOrders: { count: number }
+  conversionRate: ConversionRateValue
+}
+
+export interface RevenueTrendPoint {
+  month: string
+  label: string
+  revenue: number
 }
 
 export interface WrenchifyAPI {
@@ -412,6 +451,10 @@ export interface WrenchifyAPI {
     onUpdateDownloaded: (callback: (info: UpdateInfo) => void) => () => void
     onUpdateError: (callback: (error: string) => void) => () => void
     onDownloadProgress: (callback: (progress: DownloadProgress) => void) => () => void
+  }
+  dashboard: {
+    getKPIs: (dateRange: DateRange) => Promise<DashboardKPIs>
+    getRevenueTrend: (endDate: string) => Promise<RevenueTrendPoint[]>
   }
 }
 

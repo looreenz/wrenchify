@@ -49,15 +49,13 @@ const showHeader = computed(() => Boolean(props.title || slots.title || slots['h
   align-items: center;
   justify-content: space-between;
   gap: var(--bi-space-2);
-  padding: var(--bi-space-2) var(--bi-space-3);
-  border-bottom: 1px solid var(--bi-outline-variant);
-  background-color: var(--bi-surface-container-low);
+  min-height: 56px;
+  padding: 12px 20px;
+  border-bottom: var(--bi-border-thin);
 }
 
 .industrial-card__title {
-  font: var(--bi-label-bold);
-  letter-spacing: var(--bi-label-bold-letter-spacing);
-  text-transform: uppercase;
+  font: var(--bi-headline-md);
   color: var(--bi-on-surface);
 }
 
@@ -68,6 +66,6 @@ const showHeader = computed(() => Boolean(props.title || slots.title || slots['h
 }
 
 .industrial-card__body {
-  padding: var(--bi-space-3);
+  padding: 20px;
 }
 </style>

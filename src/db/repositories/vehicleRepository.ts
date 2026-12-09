@@ -195,7 +195,8 @@ export function getTimeline(vehicleId: number): VehicleTimelineEntry[] {
   const db = getDatabase()
 
   const sql = `
-    SELECT id, order_number, date_in, date_out, mileage_in, mileage_out, description, total_cost, payment_status
+    SELECT id, order_number, date_in, date_out, mileage_in, mileage_out, description,
+      customer_total AS total_cost, payment_status
     FROM work_orders
     WHERE vehicle_id = ?
     ORDER BY date_in DESC, id DESC

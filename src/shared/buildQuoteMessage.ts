@@ -56,7 +56,10 @@ export function buildQuoteMessage(
     lines.push('')
     lines.push(`${strings.partsHeader}:`)
     for (const item of partsItems) {
-      const priceWithVat = round2(item.customer_price * (1 + vatRate))
+      // VAT-exempt items (e.g. outsourced services) are already VAT-inclusive
+      const priceWithVat = item.vat_exempt
+        ? item.customer_price
+        : round2(item.customer_price * (1 + vatRate))
       const lineTotal = round2(priceWithVat * item.quantity)
       const qty = item.quantity > 1 ? ` x${item.quantity}` : ''
       lines.push(`- ${item.description}${qty}: ${formatCurrency(lineTotal)}`)

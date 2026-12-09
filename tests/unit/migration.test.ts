@@ -132,3 +132,24 @@ describe('002_dual_pricing migration', () => {
     expect(row.value).toBe('0.21')
   })
 })
+
+describe('003_vat_exempt_items migration', () => {
+  let db: Database.Database
+
+  beforeEach(() => {
+    db = createMigratedDatabase()
+    db.exec(loadMigration('003_vat_exempt_items.sql'))
+  })
+
+  it('adds vat_exempt to quote_items and work_order_items', () => {
+    expect(tableColumns(db, 'quote_items')).toContain('vat_exempt')
+    expect(tableColumns(db, 'work_order_items')).toContain('vat_exempt')
+  })
+
+  it('defaults existing items to taxed (vat_exempt = 0)', () => {
+    const quoteItem = db.prepare('SELECT vat_exempt FROM quote_items WHERE quote_id = 1').get() as { vat_exempt: number }
+    const orderItem = db.prepare('SELECT vat_exempt FROM work_order_items WHERE work_order_id = 1').get() as { vat_exempt: number }
+    expect(quoteItem.vat_exempt).toBe(0)
+    expect(orderItem.vat_exempt).toBe(0)
+  })
+})

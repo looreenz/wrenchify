@@ -24,11 +24,13 @@
     "no": "No"
   },
   "nav": {
+    "dashboard": "Panel",
     "customers": "Clientes",
     "vehicles": "Vehículos",
     "quotes": "Presupuestos",
     "workOrders": "Órdenes de trabajo",
-    "settings": "Configuración"
+    "settings": "Configuración",
+    "section": "Gestión"
   },
   "customer": {
     "title": "Clientes",
@@ -54,6 +56,30 @@
       "updated": "Cliente actualizado",
       "deleted": "Cliente eliminado",
       "deleteConfirm": "¿Eliminar el cliente? También se eliminarán {count} vehículos asociados."
+    },
+    "list": {
+      "searchPlaceholder": "Buscar por nombre, teléfono o email",
+      "empty": "No hay clientes",
+      "range": "{total} clientes",
+      "name": "Nombre",
+      "contact": "Contacto",
+      "language": "Idioma"
+    },
+    "view": {
+      "contact": "Contacto",
+      "vehicles": "Vehículos",
+      "quotes": "Presupuestos",
+      "workOrders": "Órdenes de trabajo",
+      "addVehicle": "Añadir vehículo",
+      "newQuote": "Nuevo presupuesto",
+      "billed": "Facturado",
+      "orders": "Órdenes",
+      "unpaid": "Por cobrar",
+      "noVehicles": "No hay vehículos registrados",
+      "noQuotes": "No hay presupuestos",
+      "noWorkOrders": "No hay órdenes de trabajo",
+      "details": "Datos del cliente",
+      "preferences": "Preferencias"
     }
   },
   "vehicle": {
@@ -85,6 +111,27 @@
       "deleted": "Vehículo eliminado",
       "deleteConfirm": "¿Eliminar el vehículo? Las órdenes de trabajo asociadas impedirán la eliminación.",
       "cannotDeleteWithWorkOrders": "No se puede eliminar el vehículo: existen órdenes de trabajo asociadas. Elimina primero las órdenes de trabajo."
+    },
+    "list": {
+      "searchPlaceholder": "Buscar por matrícula, marca, modelo o cliente",
+      "empty": "No hay vehículos",
+      "range": "{total} vehículos",
+      "vehicle": "Vehículo",
+      "owner": "Propietario"
+    },
+    "view": {
+      "owner": "Propietario",
+      "details": "Datos del vehículo",
+      "history": "Historial de intervenciones",
+      "visits": "Intervenciones",
+      "spent": "Gasto total",
+      "lastMileage": "Últimos km",
+      "lastVisit": "Última entrada",
+      "newQuote": "Nuevo presupuesto",
+      "newWorkOrder": "Nueva orden",
+      "noHistory": "No hay intervenciones registradas",
+      "km": "{km} km",
+      "identity": "Identificación"
     }
   },
   "quote": {
@@ -120,6 +167,7 @@
     },
     "message": {
       "copy": "Copiar mensaje",
+      "sendWhatsApp": "Enviar por WhatsApp",
       "copied": "Mensaje copiado",
       "copyError": "No se pudo copiar el mensaje",
       "greeting": "Hola {name},",
@@ -133,6 +181,43 @@
       "totalLabel": "Total",
       "notesLabel": "Notas",
       "closing": "Un saludo"
+    },
+    "vatExemptTotal": "Partidas exentas de IVA",
+    "list": {
+      "drafts": "Borradores",
+      "accepted": "Aceptados",
+      "rejected": "Rechazados",
+      "openValue": "Valor abierto",
+      "openValueHint": "Borradores y aceptados aún no convertidos",
+      "all": "Todos",
+      "filterByStatus": "Filtrar por estado",
+      "searchPlaceholder": "Buscar por número, cliente o matrícula",
+      "range": "{from}–{to} de {total} presupuestos",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "empty": "No hay presupuestos",
+      "profit": "Beneficio",
+      "total": "Total cliente"
+    },
+    "view": {
+      "title": "Presupuesto",
+      "createdOn": "Creado el {date}",
+      "accept": "Aceptar",
+      "reject": "Rechazar",
+      "itemsTitle": "Recambios y servicios",
+      "itemsHint": "IVA {rate}% en recambios · las partidas exentas ya incluyen IVA",
+      "subtotal": "Subtotal partidas (antes del IVA)",
+      "laborTitle": "Mano de obra",
+      "laborHint": "Sin IVA",
+      "summary": "Resumen",
+      "taxable": "Partidas con IVA (base imponible)",
+      "vatLine": "IVA {rate}%",
+      "messageTitle": "Mensaje al cliente",
+      "languages": {
+        "it": "italiano",
+        "es": "español"
+      },
+      "language": "idioma: {lang}"
     }
   },
   "workOrder": {
@@ -172,6 +257,31 @@
     "validation": {
       "vehicleRequired": "El vehículo es obligatorio",
       "mileageOutGreater": "Los km de salida deben ser mayores o iguales a los de entrada"
+    },
+    "list": {
+      "pending": "Pendientes",
+      "partial": "Parciales",
+      "paid": "Cobradas",
+      "unpaidValue": "Por cobrar",
+      "unpaidValueHint": "Total de las órdenes aún no cobradas por completo",
+      "all": "Todas",
+      "filterByStatus": "Filtrar por estado de pago",
+      "searchPlaceholder": "Buscar por número, cliente o matrícula",
+      "range": "{from}–{to} de {total} órdenes",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "empty": "No hay órdenes de trabajo",
+      "total": "Total cliente",
+      "profit": "Beneficio"
+    },
+    "view": {
+      "title": "Orden",
+      "customerVehicle": "Cliente y vehículo",
+      "visit": "Entrada y salida",
+      "work": "Trabajo",
+      "summary": "Resumen",
+      "fromQuote": "Desde presupuesto",
+      "laborHint": "Sin IVA"
     }
   },
   "lineItem": {
@@ -186,7 +296,10 @@
     "workshop": "Taller",
     "type": "Tipo",
     "typeParts": "Repuestos",
-    "typeLabor": "Mano de obra"
+    "typeLabor": "Mano de obra",
+    "vat": "IVA",
+    "vatExempt": "Exento de IVA",
+    "noVatLabor": "Sin IVA"
   },
   "payment": {
     "title": "Pagos",
@@ -222,6 +335,22 @@
     "validation": {
       "hourlyRatePositive": "La tarifa por hora debe ser mayor o igual a cero",
       "vatRateRange": "El IVA debe estar entre 0% y 100%"
+    },
+    "view": {
+      "subtitle": "Los cambios se guardan automáticamente",
+      "saved": "Guardado",
+      "shop": "Taller",
+      "shopHint": "El nombre aparece en los mensajes enviados a los clientes",
+      "pricing": "Precios e IVA",
+      "rateHint": "Valor inicial para presupuestos y órdenes de trabajo",
+      "vatHint": "El IVA se aplica solo a los repuestos, no a la mano de obra",
+      "language": "Idioma",
+      "languageHint": "Idioma de la interfaz. Los mensajes a los clientes usan el idioma de cada cliente.",
+      "backup": "Backup y datos",
+      "exportHint": "Guarda una copia completa de la base de datos en un archivo",
+      "restoreHint": "Sustituye todos los datos actuales por los de un backup",
+      "restoreConfirm": "¿Restaurar un backup? Todos los datos actuales serán sustituidos.",
+      "perHour": "/hora"
     }
   },
   "update": {
@@ -232,6 +361,53 @@
     "version": "Versión {version} disponible",
     "download": "Descargar actualización",
     "restart": "Reiniciar para actualizar"
+  },
+  "dashboard": {
+    "title": "Panel",
+    "kpis": {
+      "monthlyProfit": "Ganancia mensual",
+      "monthlyRevenue": "Ingreso mensual",
+      "pendingWorkOrders": "Órdenes de trabajo pendientes",
+      "quoteConversionRate": "Tasa de conversión de cotizaciones"
+    },
+    "trend": {
+      "title": "Tendencia de ingresos",
+      "months": [
+        "Enero",
+        "Febrero",
+        "Marzo",
+        "Abril",
+        "Mayo",
+        "Junio",
+        "Julio",
+        "Agosto",
+        "Septiembre",
+        "Octubre",
+        "Noviembre",
+        "Diciembre"
+      ]
+    },
+    "empty": "No hay datos disponibles",
+    "error": {
+      "title": "Error al cargar los datos"
+    },
+    "mom": {
+      "current": "Mes actual",
+      "previous": "Mes anterior",
+      "change": "Cambio"
+    },
+    "vsPrevious": "vs mes anterior",
+    "viewAll": "Ver todos",
+    "today": "Hoy",
+    "trendSubtitle": "Últimos 12 meses, mes actual destacado",
+    "drafts": {
+      "title": "Presupuestos en borrador",
+      "empty": "No hay presupuestos en borrador"
+    },
+    "unpaid": {
+      "title": "Órdenes pendientes de cobro",
+      "empty": "Todas las órdenes están cobradas"
+    }
   },
   "common": {
     "close": "Cerrar",

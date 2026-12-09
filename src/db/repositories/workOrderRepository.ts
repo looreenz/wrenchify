@@ -130,6 +130,7 @@ function mapItemRow(row: unknown): WorkOrderItem {
     customer_price: Number(r.customer_price ?? 0),
     workshop_price: Number(r.workshop_price ?? 0),
     item_type: r.item_type as 'parts' | 'labor',
+    vat_exempt: Number(r.vat_exempt ?? 0) === 1,
     created_at: r.created_at as string,
     updated_at: r.updated_at as string
   }
@@ -327,6 +328,7 @@ export function addLineItem(workOrderId: number, data: WorkOrderItemCreate): Wor
   const customerPrice = data.customer_price ?? 0
   const workshopPrice = data.workshop_price ?? 0
   const itemType = data.item_type ?? 'parts'
+  const vatExempt = data.vat_exempt === true ? 1 : 0
 
   if (quantity <= 0) {
     throw new Error('Quantity must be greater than zero')
@@ -339,11 +341,11 @@ export function addLineItem(workOrderId: number, data: WorkOrderItemCreate): Wor
   const result = db
     .prepare(
       `
-      INSERT INTO work_order_items (work_order_id, description, quantity, customer_price, workshop_price, item_type)
-      VALUES (?, ?, ?, ?, ?, ?)
+      INSERT INTO work_order_items (work_order_id, description, quantity, customer_price, workshop_price, item_type, vat_exempt)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
     `
     )
-    .run(workOrderId, data.description, quantity, customerPrice, workshopPrice, itemType)
+    .run(workOrderId, data.description, quantity, customerPrice, workshopPrice, itemType, vatExempt)
 
   recalculateTotals(workOrderId)
 
@@ -380,6 +382,8 @@ export function updateLineItem(itemId: number, data: WorkOrderItemUpdate): WorkO
   const customerPrice = data.customer_price ?? (existing.customer_price as number)
   const workshopPrice = data.workshop_price ?? (existing.workshop_price as number)
   const itemType = (data.item_type ?? existing.item_type) as 'parts' | 'labor'
+  const vatExempt =
+    data.vat_exempt === undefined ? Number(existing.vat_exempt ?? 0) : data.vat_exempt ? 1 : 0
 
   if (quantity <= 0) {
     throw new Error('Quantity must be greater than zero')
@@ -398,11 +402,12 @@ export function updateLineItem(itemId: number, data: WorkOrderItemUpdate): WorkO
           customer_price = ?,
           workshop_price = ?,
           item_type = ?,
+          vat_exempt = ?,
           updated_at = datetime('now')
       WHERE id = ?
     `
     )
-    .run(description, quantity, customerPrice, workshopPrice, itemType, itemId)
+    .run(description, quantity, customerPrice, workshopPrice, itemType, vatExempt, itemId)
 
   if (result.changes === 0) {
     throw new Error(`Work order item ${itemId} not updated`)
