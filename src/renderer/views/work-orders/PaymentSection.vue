@@ -140,7 +140,7 @@ const emit = defineEmits<{
   (e: 'updated'): void
 }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const paymentStore = usePaymentStore()
 
 const payments = ref<Payment[]>([])
@@ -199,7 +199,12 @@ function formatCurrency(value: number): string {
 }
 
 function formatDate(value: string): string {
-  return new Date(value).toLocaleDateString()
+  // Format in the UI language: the system locale may be en-US (month first)
+  return new Intl.DateTimeFormat(locale.value === 'es' ? 'es-ES' : 'it-IT', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric'
+  }).format(new Date(`${value.slice(0, 10)}T00:00:00`))
 }
 
 function capitalize(value: PaymentMethod): string {
@@ -282,11 +287,12 @@ async function handleDelete(payment: Payment): Promise<void> {
 <style scoped>
 .balance-summary {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: var(--bi-space-2);
-  margin-bottom: var(--bi-space-3);
-  padding: var(--bi-space-2);
-  background-color: var(--bi-surface-container);
+  margin-bottom: var(--bi-space-2);
+  padding: 14px 16px;
+  background-color: var(--bi-surface-raised);
+  border: var(--bi-border-thin);
   border-radius: var(--bi-radius-md);
 }
 
@@ -296,14 +302,14 @@ async function handleDelete(payment: Payment): Promise<void> {
 }
 
 .balance-label {
-  font-size: 0.875rem;
-  color: var(--bi-on-surface-variant);
+  font: var(--bi-body-sm);
+  color: var(--bi-text-muted);
 }
 
 .balance-value {
-  font-size: 1.1rem;
-  font-weight: 600;
+  font: 600 18px/26px var(--bi-font-mono);
   color: var(--bi-on-surface);
+  font-variant-numeric: tabular-nums;
 }
 
 .balance-negative {
@@ -311,10 +317,12 @@ async function handleDelete(payment: Payment): Promise<void> {
 }
 
 .payment-row {
-  margin-bottom: var(--bi-space-2);
-  padding: var(--bi-space-2);
-  background-color: var(--bi-surface-container);
-  border-radius: var(--bi-radius-md);
+  padding: 10px 4px;
+  border-bottom: var(--bi-border-thin);
+}
+
+.payment-row:last-child {
+  border-bottom: 0;
 }
 
 .payment-display {
@@ -336,7 +344,7 @@ async function handleDelete(payment: Payment): Promise<void> {
 }
 
 .payment-amount {
-  font-weight: 600;
+  font: 600 14px/20px var(--bi-font-mono);
   color: var(--bi-on-surface);
 }
 

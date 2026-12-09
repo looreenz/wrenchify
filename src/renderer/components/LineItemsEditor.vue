@@ -106,10 +106,6 @@
         <strong>{{ $t('quote.workshopTotal') }}:</strong>
         {{ formatCurrency(partsTotals.workshop_total) }}
       </div>
-      <div v-if="showWorkshopPrice" class="summary-row profit-row">
-        <strong>{{ $t('quote.netProfit') }}:</strong>
-        {{ formatCurrency(partsTotals.net_profit) }}
-      </div>
     </div>
   </IndustrialCard>
 </template>
@@ -492,8 +488,4 @@ async function handleDelete(item: Item): Promise<void> {
   margin-top: var(--bi-space-1);
 }
 
-.profit-row {
-  color: var(--bi-success);
-  font-weight: 600;
-}
 </style>

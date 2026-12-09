@@ -212,6 +212,31 @@
     "validation": {
       "vehicleRequired": "El vehículo es obligatorio",
       "mileageOutGreater": "Los km de salida deben ser mayores o iguales a los de entrada"
+    },
+    "list": {
+      "pending": "Pendientes",
+      "partial": "Parciales",
+      "paid": "Cobradas",
+      "unpaidValue": "Por cobrar",
+      "unpaidValueHint": "Total de las órdenes aún no cobradas por completo",
+      "all": "Todas",
+      "filterByStatus": "Filtrar por estado de pago",
+      "searchPlaceholder": "Buscar por número, cliente o matrícula",
+      "range": "{from}–{to} de {total} órdenes",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "empty": "No hay órdenes de trabajo",
+      "total": "Total cliente",
+      "profit": "Beneficio"
+    },
+    "view": {
+      "title": "Orden",
+      "customerVehicle": "Cliente y vehículo",
+      "visit": "Entrada y salida",
+      "work": "Trabajo",
+      "summary": "Resumen",
+      "fromQuote": "Desde presupuesto",
+      "laborHint": "Sin IVA"
     }
   },
   "lineItem": {
