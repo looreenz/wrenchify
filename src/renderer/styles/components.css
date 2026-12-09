@@ -226,6 +226,76 @@
   border-bottom: var(--bi-border-thin);
 }
 
+/* Segmented filter tabs (status filters above tables) */
+.bi-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px;
+  background-color: var(--bi-surface);
+  border: var(--bi-border-thin);
+  border-radius: var(--bi-radius-md);
+}
+
+.bi-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--bi-on-surface-variant);
+  font: 500 13px/20px var(--bi-font-sans);
+  cursor: pointer;
+}
+
+.bi-tab:hover {
+  color: var(--bi-on-surface);
+}
+
+.bi-tab:focus-visible {
+  outline: 2px solid var(--bi-primary-container);
+  outline-offset: 1px;
+}
+
+.bi-tab--active {
+  background-color: var(--bi-surface-hover);
+  color: var(--bi-on-surface);
+  font-weight: 600;
+}
+
+.bi-tab__count {
+  font: 500 11px/16px var(--bi-font-mono);
+  color: var(--bi-text-muted);
+}
+
+.bi-tabs--sm .bi-tab {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* Panel footer with paging */
+.bi-panel__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  border-top: var(--bi-border-thin);
+  font: var(--bi-body-sm);
+  color: var(--bi-text-muted);
+}
+
+.bi-pager {
+  display: flex;
+  gap: 6px;
+}
+
 /* Data tables */
 .bi-table-scroll {
   overflow-x: auto;
@@ -313,6 +383,42 @@
 .bi-cell-sub {
   font: 400 12px/16px var(--bi-font-sans);
   color: var(--bi-text-muted);
+}
+
+.bi-cell-sub--mono {
+  font-family: var(--bi-font-mono);
+}
+
+/* Cell states */
+.bi-table td.muted {
+  color: var(--bi-on-surface-variant);
+}
+
+.bi-table td.num.muted {
+  color: var(--bi-text-muted);
+}
+
+.bi-table td.positive {
+  color: var(--bi-success);
+}
+
+.bi-table td.negative {
+  color: var(--bi-error);
+}
+
+.bi-table td.strong {
+  font-weight: 600;
+}
+
+/* Totals row */
+.bi-table tfoot th,
+.bi-table tfoot td {
+  padding: 12px;
+  text-align: left;
+  font-weight: 600;
+  color: var(--bi-on-surface);
+  background-color: var(--bi-surface-raised);
+  border-top: var(--bi-border-strong);
 }
 
 .bi-number-link {

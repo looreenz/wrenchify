@@ -15,21 +15,21 @@
       </div>
     </section>
 
-    <section class="list-panel">
-      <div class="list-panel__toolbar">
-        <div role="tablist" class="status-tabs" :aria-label="$t('workOrder.list.filterByStatus')">
+    <section class="bi-panel">
+      <div class="bi-toolbar">
+        <div role="tablist" class="bi-tabs" :aria-label="$t('workOrder.list.filterByStatus')">
           <button
             v-for="tab in statusTabs"
             :key="tab.value"
             type="button"
             role="tab"
-            class="status-tab"
-            :class="{ 'status-tab--active': selectedStatus === tab.value }"
+            class="bi-tab"
+            :class="{ 'bi-tab--active': selectedStatus === tab.value }"
             :aria-selected="selectedStatus === tab.value"
             @click="selectedStatus = tab.value"
           >
             {{ tab.label }}
-            <span class="status-tab__count">{{ tab.count }}</span>
+            <span class="bi-tab__count">{{ tab.count }}</span>
           </button>
         </div>
         <div class="toolbar-filters">
@@ -54,9 +54,9 @@
       </div>
 
       <n-spin :show="workOrderStore.loading">
-        <p v-if="filteredOrders.length === 0" class="list-empty">{{ $t('workOrder.list.empty') }}</p>
-        <div v-else class="table-scroll">
-          <table class="work-order-table">
+        <p v-if="filteredOrders.length === 0" class="bi-panel__empty">{{ $t('workOrder.list.empty') }}</p>
+        <div v-else class="bi-table-scroll">
+          <table class="bi-table bi-table--clickable work-order-table">
             <thead>
               <tr>
                 <th scope="col">{{ $t('workOrder.orderNumber') }}</th>
@@ -66,28 +66,28 @@
                 <th scope="col">{{ $t('workOrder.paymentStatus') }}</th>
                 <th scope="col" class="num">{{ $t('workOrder.list.total') }}</th>
                 <th scope="col" class="num">{{ $t('workOrder.list.profit') }}</th>
-                <th scope="col" class="actions-col"><span class="sr-only">{{ $t('app.actions') }}</span></th>
+                <th scope="col" class="actions-col"><span class="bi-sr-only">{{ $t('app.actions') }}</span></th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="order in pagedOrders" :key="order.id" @click="handleOpen(order)">
                 <th scope="row">
-                  <button type="button" class="number-link" @click.stop="handleOpen(order)">
+                  <button type="button" class="bi-number-link" @click.stop="handleOpen(order)">
                     {{ order.order_number }}
                   </button>
-                  <span v-if="order.quote_id" class="row-sub">{{ $t('workOrder.view.fromQuote') }}</span>
+                  <span v-if="order.quote_id" class="bi-cell-sub row-sub">{{ $t('workOrder.view.fromQuote') }}</span>
                 </th>
                 <td class="muted">
-                  <span class="date-cell">
+                  <span class="bi-cell-stack">
                     <span>{{ formatDate(order.date_in) }}</span>
-                    <span v-if="order.date_out" class="row-sub">→ {{ formatDate(order.date_out) }}</span>
+                    <span v-if="order.date_out" class="bi-cell-sub">→ {{ formatDate(order.date_out) }}</span>
                   </span>
                 </td>
                 <td>{{ customerName(order.customer_id) }}</td>
                 <td>
-                  <span class="vehicle-cell">
+                  <span class="bi-cell-stack">
                     <span>{{ vehicleModel(order.vehicle_id) }}</span>
-                    <span class="vehicle-cell__plate">{{ vehiclePlate(order.vehicle_id) }}</span>
+                    <span class="bi-cell-sub bi-cell-sub--mono">{{ vehiclePlate(order.vehicle_id) }}</span>
                   </span>
                 </td>
                 <td>
@@ -123,9 +123,9 @@
         </div>
       </n-spin>
 
-      <footer v-if="filteredOrders.length > 0" class="list-panel__footer">
+      <footer v-if="filteredOrders.length > 0" class="bi-panel__footer">
         <span>{{ rangeLabel }}</span>
-        <div v-if="pageCount > 1" class="pager">
+        <div v-if="pageCount > 1" class="bi-pager">
           <n-button size="small" :disabled="page === 1" @click="page--">{{ $t('workOrder.list.previous') }}</n-button>
           <n-button size="small" :disabled="page === pageCount" @click="page++">{{ $t('workOrder.list.next') }}</n-button>
         </div>
@@ -378,68 +378,6 @@ async function handleDelete(row: WorkOrder): Promise<void> {
   white-space: nowrap;
 }
 
-/* Panel */
-.list-panel {
-  background-color: var(--bi-surface-container);
-  border: var(--bi-border-thin);
-  border-radius: var(--bi-radius-lg);
-  overflow: hidden;
-}
-
-.list-panel__toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 20px;
-  border-bottom: var(--bi-border-thin);
-}
-
-.status-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  padding: 3px;
-  background-color: var(--bi-surface);
-  border: var(--bi-border-thin);
-  border-radius: var(--bi-radius-md);
-}
-
-.status-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--bi-on-surface-variant);
-  font: 500 13px/20px var(--bi-font-sans);
-  cursor: pointer;
-}
-
-.status-tab:hover {
-  color: var(--bi-on-surface);
-}
-
-.status-tab:focus-visible {
-  outline: 2px solid var(--bi-primary-container);
-  outline-offset: 1px;
-}
-
-.status-tab--active {
-  background-color: var(--bi-surface-hover);
-  color: var(--bi-on-surface);
-  font-weight: 600;
-}
-
-.status-tab__count {
-  font: 500 11px/16px var(--bi-font-mono);
-  color: var(--bi-text-muted);
-}
-
 .toolbar-filters {
   display: flex;
   flex-wrap: wrap;
@@ -451,6 +389,10 @@ async function handleDelete(row: WorkOrder): Promise<void> {
   max-width: 100%;
 }
 
+.work-order-table {
+  min-width: 900px;
+}
+
 .search-input {
   width: 280px;
   max-width: 100%;
@@ -458,161 +400,5 @@ async function handleDelete(row: WorkOrder): Promise<void> {
 
 .row-sub {
   display: block;
-  font: 400 12px/16px var(--bi-font-sans);
-  color: var(--bi-text-muted);
-}
-
-.date-cell {
-  display: flex;
-  flex-direction: column;
-}
-
-.list-empty {
-  margin: 0;
-  padding: 32px 20px;
-  text-align: center;
-  font: var(--bi-body-sm);
-  color: var(--bi-text-muted);
-}
-
-/* Table */
-.table-scroll {
-  overflow-x: auto;
-}
-
-.work-order-table {
-  width: 100%;
-  min-width: 900px;
-  border-collapse: separate;
-  border-spacing: 0;
-  font: var(--bi-body-md);
-}
-
-.work-order-table th[scope='col'] {
-  padding: 10px 12px;
-  text-align: left;
-  font: var(--bi-label-bold);
-  letter-spacing: var(--bi-label-bold-letter-spacing);
-  text-transform: uppercase;
-  color: var(--bi-text-muted);
-  background-color: var(--bi-surface-raised);
-  border-bottom: var(--bi-border-thin);
-  white-space: nowrap;
-}
-
-.work-order-table tbody th,
-.work-order-table td {
-  padding: 12px;
-  text-align: left;
-  border-bottom: var(--bi-border-thin);
-  color: var(--bi-on-surface);
-}
-
-.work-order-table th:first-child {
-  padding-left: 20px;
-}
-
-.work-order-table th:last-child,
-.work-order-table td:last-child {
-  padding-right: 20px;
-}
-
-.work-order-table tbody tr:last-child th,
-.work-order-table tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-.work-order-table tbody tr {
-  cursor: pointer;
-}
-
-.work-order-table tbody tr:hover th,
-.work-order-table tbody tr:hover td {
-  background-color: var(--bi-surface-hover);
-}
-
-.work-order-table th[scope='col'].num {
-  text-align: right;
-}
-
-.work-order-table td.num {
-  text-align: right;
-  font: var(--bi-data-mono);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.work-order-table td.muted {
-  color: var(--bi-on-surface-variant);
-}
-
-.work-order-table td.num.muted {
-  color: var(--bi-text-muted);
-}
-
-.work-order-table td.positive {
-  color: var(--bi-success);
-}
-
-.work-order-table td.negative {
-  color: var(--bi-error);
-}
-
-.actions-col {
-  width: 1%;
-  cursor: default;
-}
-
-.number-link {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: 500 14px/20px var(--bi-font-mono);
-  color: var(--bi-primary);
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.vehicle-cell {
-  display: flex;
-  flex-direction: column;
-}
-
-.vehicle-cell__plate {
-  font: 400 12px/16px var(--bi-font-mono);
-  color: var(--bi-text-muted);
-}
-
-.row-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 2px;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
-/* Footer */
-.list-panel__footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 20px;
-  border-top: var(--bi-border-thin);
-  font: var(--bi-body-sm);
-  color: var(--bi-text-muted);
-}
-
-.pager {
-  display: flex;
-  gap: 6px;
 }
 </style>

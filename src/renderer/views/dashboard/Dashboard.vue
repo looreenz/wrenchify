@@ -101,8 +101,8 @@
           <p v-if="unpaidOrders.length === 0" class="panel__empty panel__empty--padded">
             {{ $t('dashboard.unpaid.empty') }}
           </p>
-          <div v-else class="table-scroll">
-            <table class="orders-table">
+          <div v-else class="bi-table-scroll">
+            <table class="bi-table bi-table--clickable orders-table">
               <thead>
                 <tr>
                   <th scope="col">{{ $t('workOrder.orderNumber') }}</th>
@@ -115,15 +115,15 @@
               <tbody>
                 <tr v-for="order in unpaidOrders" :key="order.id" @click="openWorkOrder(order.id)">
                   <th scope="row">
-                    <button type="button" class="order-link" @click.stop="openWorkOrder(order.id)">
+                    <button type="button" class="bi-number-link" @click.stop="openWorkOrder(order.id)">
                       {{ order.order_number }}
                     </button>
                   </th>
                   <td>{{ customerName(order.customer_id) }}</td>
                   <td>
-                    <span class="vehicle-cell">
+                    <span class="bi-cell-stack">
                       <span>{{ vehicleModel(order.vehicle_id) }}</span>
-                      <span class="vehicle-cell__plate">{{ vehiclePlate(order.vehicle_id) }}</span>
+                      <span class="bi-cell-sub bi-cell-sub--mono">{{ vehiclePlate(order.vehicle_id) }}</span>
                     </span>
                   </td>
                   <td>
@@ -767,36 +767,9 @@ onMounted(() => {
   white-space: nowrap;
 }
 
-/* Unpaid work orders table */
-.table-scroll {
-  overflow-x: auto;
-}
-
+/* Unpaid orders table: edges line up with the panel's 24px insets */
 .orders-table {
-  width: 100%;
   min-width: 680px;
-  border-collapse: separate;
-  border-spacing: 0;
-  font: var(--bi-body-md);
-}
-
-.orders-table th[scope='col'] {
-  padding: 10px 12px;
-  text-align: left;
-  font: var(--bi-label-bold);
-  letter-spacing: var(--bi-label-bold-letter-spacing);
-  text-transform: uppercase;
-  color: var(--bi-text-muted);
-  background-color: var(--bi-surface-raised);
-  border-bottom: var(--bi-border-thin);
-}
-
-.orders-table tbody th,
-.orders-table td {
-  padding: 12px;
-  text-align: left;
-  border-bottom: var(--bi-border-thin);
-  color: var(--bi-on-surface);
 }
 
 .orders-table th:first-child {
@@ -806,49 +779,6 @@ onMounted(() => {
 .orders-table th:last-child,
 .orders-table td:last-child {
   padding-right: 24px;
-}
-
-.orders-table tbody tr:last-child th,
-.orders-table tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-.orders-table tbody tr {
-  cursor: pointer;
-}
-
-.orders-table tbody tr:hover th,
-.orders-table tbody tr:hover td {
-  background-color: var(--bi-surface-hover);
-}
-
-.orders-table th[scope='col'].num {
-  text-align: right;
-}
-
-.orders-table td.num {
-  text-align: right;
-  font: var(--bi-data-mono);
-  font-variant-numeric: tabular-nums;
-}
-
-.order-link {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: 500 14px/20px var(--bi-font-mono);
-  color: var(--bi-primary);
-  cursor: pointer;
-}
-
-.vehicle-cell {
-  display: flex;
-  flex-direction: column;
-}
-
-.vehicle-cell__plate {
-  font: 400 12px/16px var(--bi-font-mono);
-  color: var(--bi-text-muted);
 }
 
 .dashboard-empty {

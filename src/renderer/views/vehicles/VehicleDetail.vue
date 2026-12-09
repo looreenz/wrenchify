@@ -55,14 +55,14 @@
             <section class="bi-panel">
               <div class="bi-panel__header">
                 <h2 class="bi-panel__title">{{ $t('vehicle.view.history') }}</h2>
-                <div role="tablist" class="status-tabs" :aria-label="$t('workOrder.list.filterByStatus')">
+                <div role="tablist" class="bi-tabs bi-tabs--sm" :aria-label="$t('workOrder.list.filterByStatus')">
                   <button
                     v-for="tab in statusTabs"
                     :key="tab.value"
                     type="button"
                     role="tab"
-                    class="status-tab"
-                    :class="{ 'status-tab--active': selectedStatus === tab.value }"
+                    class="bi-tab"
+                    :class="{ 'bi-tab--active': selectedStatus === tab.value }"
                     :aria-selected="selectedStatus === tab.value"
                     @click="selectedStatus = tab.value"
                   >
@@ -329,42 +329,6 @@ async function handleDelete(): Promise<void> {
 
 .stats {
   margin-bottom: 20px;
-}
-
-.status-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  padding: 3px;
-  background-color: var(--bi-surface);
-  border: var(--bi-border-thin);
-  border-radius: var(--bi-radius-md);
-}
-
-.status-tab {
-  height: 28px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--bi-on-surface-variant);
-  font: 500 12px/16px var(--bi-font-sans);
-  cursor: pointer;
-}
-
-.status-tab:hover {
-  color: var(--bi-on-surface);
-}
-
-.status-tab:focus-visible {
-  outline: 2px solid var(--bi-primary-container);
-  outline-offset: 1px;
-}
-
-.status-tab--active {
-  background-color: var(--bi-surface-hover);
-  color: var(--bi-on-surface);
-  font-weight: 600;
 }
 
 /* History timeline */

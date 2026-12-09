@@ -77,8 +77,8 @@
                 </div>
               </div>
               <n-empty v-if="lineItems.length === 0" :description="$t('app.empty')" class="panel__empty" />
-              <div v-else class="table-scroll">
-                <table class="items-table">
+              <div v-else class="bi-table-scroll">
+                <table class="bi-table items-table">
                   <thead>
                     <tr>
                       <th scope="col">{{ $t('lineItem.description') }}</th>
@@ -93,7 +93,7 @@
                     <tr v-for="item in lineItems" :key="item.id">
                       <th scope="row">
                         <span class="item-name">{{ item.description }}</span>
-                        <span v-if="item.item_type === 'labor'" class="item-sub">{{ $t('lineItem.typeLabor') }}</span>
+                        <span v-if="item.item_type === 'labor'" class="bi-cell-sub item-sub">{{ $t('lineItem.typeLabor') }}</span>
                       </th>
                       <td class="num">{{ formatQuantity(item.quantity) }}</td>
                       <td>
@@ -668,94 +668,17 @@ function statusColor(status: QuoteStatus): string {
   color: var(--bi-on-surface-variant);
 }
 
-/* Items table */
-.table-scroll {
-  overflow-x: auto;
-}
-
 .items-table {
-  width: 100%;
   min-width: 680px;
-  border-collapse: separate;
-  border-spacing: 0;
-  font: var(--bi-body-md);
-}
-
-.items-table th[scope='col'] {
-  padding: 10px 12px;
-  text-align: left;
-  font: var(--bi-label-bold);
-  letter-spacing: var(--bi-label-bold-letter-spacing);
-  text-transform: uppercase;
-  color: var(--bi-text-muted);
-  background-color: var(--bi-surface-raised);
-  border-bottom: var(--bi-border-thin);
-  white-space: nowrap;
-}
-
-.items-table tbody th,
-.items-table td {
-  padding: 12px;
-  text-align: left;
-  border-bottom: var(--bi-border-thin);
-  color: var(--bi-on-surface);
-  vertical-align: middle;
 }
 
 .items-table tbody th {
   font-weight: 500;
 }
 
-.items-table th:first-child {
-  padding-left: 20px;
-}
-
-.items-table th:last-child,
-.items-table td:last-child {
-  padding-right: 20px;
-}
-
-.items-table tbody tr:last-child th,
-.items-table tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-.items-table tfoot th,
-.items-table tfoot td {
-  padding: 12px;
-  text-align: left;
-  font-weight: 600;
-  background-color: var(--bi-surface-raised);
-  border-top: var(--bi-border-strong);
-}
-
-.items-table th[scope='col'].num {
-  text-align: right;
-}
-
-.items-table td.num {
-  text-align: right;
-  font: var(--bi-data-mono);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.items-table td.muted {
-  color: var(--bi-text-muted);
-}
-
-.items-table td.strong {
-  font-weight: 600;
-}
-
-.item-name {
-  display: block;
-}
-
+.item-name,
 .item-sub {
   display: block;
-  font: 400 12px/16px var(--bi-font-sans);
-  color: var(--bi-text-muted);
 }
 
 .vat-chip {

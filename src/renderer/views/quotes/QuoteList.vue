@@ -15,21 +15,21 @@
       </div>
     </section>
 
-    <section class="list-panel">
-      <div class="list-panel__toolbar">
-        <div role="tablist" class="status-tabs" :aria-label="$t('quote.list.filterByStatus')">
+    <section class="bi-panel">
+      <div class="bi-toolbar">
+        <div role="tablist" class="bi-tabs" :aria-label="$t('quote.list.filterByStatus')">
           <button
             v-for="tab in statusTabs"
             :key="tab.value"
             type="button"
             role="tab"
-            class="status-tab"
-            :class="{ 'status-tab--active': selectedStatus === tab.value }"
+            class="bi-tab"
+            :class="{ 'bi-tab--active': selectedStatus === tab.value }"
             :aria-selected="selectedStatus === tab.value"
             @click="selectStatus(tab.value)"
           >
             {{ tab.label }}
-            <span class="status-tab__count">{{ tab.count }}</span>
+            <span class="bi-tab__count">{{ tab.count }}</span>
           </button>
         </div>
         <n-input
@@ -44,9 +44,9 @@
       </div>
 
       <n-spin :show="quoteStore.loading">
-        <p v-if="filteredQuotes.length === 0" class="list-empty">{{ $t('quote.list.empty') }}</p>
-        <div v-else class="table-scroll">
-          <table class="quote-table">
+        <p v-if="filteredQuotes.length === 0" class="bi-panel__empty">{{ $t('quote.list.empty') }}</p>
+        <div v-else class="bi-table-scroll">
+          <table class="bi-table bi-table--clickable quote-table">
             <thead>
               <tr>
                 <th scope="col">{{ $t('quote.quoteNumber') }}</th>
@@ -56,22 +56,22 @@
                 <th scope="col">{{ $t('quote.status') }}</th>
                 <th scope="col" class="num">{{ $t('quote.list.total') }}</th>
                 <th scope="col" class="num">{{ $t('quote.list.profit') }}</th>
-                <th scope="col" class="actions-col"><span class="sr-only">{{ $t('app.actions') }}</span></th>
+                <th scope="col" class="actions-col"><span class="bi-sr-only">{{ $t('app.actions') }}</span></th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="quote in pagedQuotes" :key="quote.id" @click="handleView(quote)">
                 <th scope="row">
-                  <button type="button" class="number-link" @click.stop="handleView(quote)">
+                  <button type="button" class="bi-number-link" @click.stop="handleView(quote)">
                     {{ quote.quote_number }}
                   </button>
                 </th>
                 <td class="muted">{{ formatDate(quote.date) }}</td>
                 <td>{{ customerName(quote.customer_id) }}</td>
                 <td>
-                  <span class="vehicle-cell">
+                  <span class="bi-cell-stack">
                     <span>{{ vehicleModel(quote.vehicle_id) }}</span>
-                    <span class="vehicle-cell__plate">{{ vehiclePlate(quote.vehicle_id) }}</span>
+                    <span class="bi-cell-sub bi-cell-sub--mono">{{ vehiclePlate(quote.vehicle_id) }}</span>
                   </span>
                 </td>
                 <td>
@@ -111,9 +111,9 @@
         </div>
       </n-spin>
 
-      <footer v-if="filteredQuotes.length > 0" class="list-panel__footer">
+      <footer v-if="filteredQuotes.length > 0" class="bi-panel__footer">
         <span>{{ rangeLabel }}</span>
-        <div v-if="pageCount > 1" class="pager">
+        <div v-if="pageCount > 1" class="bi-pager">
           <n-button size="small" :disabled="page === 1" @click="page--">{{ $t('quote.list.previous') }}</n-button>
           <n-button size="small" :disabled="page === pageCount" @click="page++">{{ $t('quote.list.next') }}</n-button>
         </div>
@@ -368,219 +368,12 @@ async function handleDelete(row: Quote): Promise<void> {
   white-space: nowrap;
 }
 
-/* Panel */
-.list-panel {
-  background-color: var(--bi-surface-container);
-  border: var(--bi-border-thin);
-  border-radius: var(--bi-radius-lg);
-  overflow: hidden;
-}
-
-.list-panel__toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 20px;
-  border-bottom: var(--bi-border-thin);
-}
-
-.status-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  padding: 3px;
-  background-color: var(--bi-surface);
-  border: var(--bi-border-thin);
-  border-radius: var(--bi-radius-md);
-}
-
-.status-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--bi-on-surface-variant);
-  font: 500 13px/20px var(--bi-font-sans);
-  cursor: pointer;
-}
-
-.status-tab:hover {
-  color: var(--bi-on-surface);
-}
-
-.status-tab:focus-visible {
-  outline: 2px solid var(--bi-primary-container);
-  outline-offset: 1px;
-}
-
-.status-tab--active {
-  background-color: var(--bi-surface-hover);
-  color: var(--bi-on-surface);
-  font-weight: 600;
-}
-
-.status-tab__count {
-  font: 500 11px/16px var(--bi-font-mono);
-  color: var(--bi-text-muted);
+.quote-table {
+  min-width: 900px;
 }
 
 .search-input {
   width: 300px;
   max-width: 100%;
-}
-
-.list-empty {
-  margin: 0;
-  padding: 32px 20px;
-  text-align: center;
-  font: var(--bi-body-sm);
-  color: var(--bi-text-muted);
-}
-
-/* Table */
-.table-scroll {
-  overflow-x: auto;
-}
-
-.quote-table {
-  width: 100%;
-  min-width: 900px;
-  border-collapse: separate;
-  border-spacing: 0;
-  font: var(--bi-body-md);
-}
-
-.quote-table th[scope='col'] {
-  padding: 10px 12px;
-  text-align: left;
-  font: var(--bi-label-bold);
-  letter-spacing: var(--bi-label-bold-letter-spacing);
-  text-transform: uppercase;
-  color: var(--bi-text-muted);
-  background-color: var(--bi-surface-raised);
-  border-bottom: var(--bi-border-thin);
-  white-space: nowrap;
-}
-
-.quote-table tbody th,
-.quote-table td {
-  padding: 12px;
-  text-align: left;
-  border-bottom: var(--bi-border-thin);
-  color: var(--bi-on-surface);
-}
-
-.quote-table th:first-child {
-  padding-left: 20px;
-}
-
-.quote-table th:last-child,
-.quote-table td:last-child {
-  padding-right: 20px;
-}
-
-.quote-table tbody tr:last-child th,
-.quote-table tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-.quote-table tbody tr {
-  cursor: pointer;
-}
-
-.quote-table tbody tr:hover th,
-.quote-table tbody tr:hover td {
-  background-color: var(--bi-surface-hover);
-}
-
-.quote-table th[scope='col'].num {
-  text-align: right;
-}
-
-.quote-table td.num {
-  text-align: right;
-  font: var(--bi-data-mono);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.quote-table td.muted {
-  color: var(--bi-on-surface-variant);
-}
-
-.quote-table td.num.muted {
-  color: var(--bi-text-muted);
-}
-
-.quote-table td.positive {
-  color: var(--bi-success);
-}
-
-.quote-table td.negative {
-  color: var(--bi-error);
-}
-
-.actions-col {
-  width: 1%;
-  cursor: default;
-}
-
-.number-link {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: 500 14px/20px var(--bi-font-mono);
-  color: var(--bi-primary);
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.vehicle-cell {
-  display: flex;
-  flex-direction: column;
-}
-
-.vehicle-cell__plate {
-  font: 400 12px/16px var(--bi-font-mono);
-  color: var(--bi-text-muted);
-}
-
-.row-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 2px;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
-/* Footer */
-.list-panel__footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 20px;
-  border-top: var(--bi-border-thin);
-  font: var(--bi-body-sm);
-  color: var(--bi-text-muted);
-}
-
-.pager {
-  display: flex;
-  gap: 6px;
 }
 </style>
