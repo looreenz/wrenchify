@@ -335,6 +335,22 @@
     "validation": {
       "hourlyRatePositive": "La tariffa oraria deve essere maggiore o uguale a zero",
       "vatRateRange": "L'IVA deve essere compreso tra 0% e 100%"
+    },
+    "view": {
+      "subtitle": "Le modifiche vengono salvate automaticamente",
+      "saved": "Salvato",
+      "shop": "Officina",
+      "shopHint": "Il nome appare nei messaggi inviati ai clienti",
+      "pricing": "Prezzi e IVA",
+      "rateHint": "Valore iniziale per preventivi e ordini di lavoro",
+      "vatHint": "L'IVA si applica solo ai ricambi, non alla manodopera",
+      "language": "Lingua",
+      "languageHint": "Lingua dell'interfaccia. I messaggi ai clienti usano la lingua di ciascun cliente.",
+      "backup": "Backup e dati",
+      "exportHint": "Salva una copia completa del database in un file",
+      "restoreHint": "Sostituisce tutti i dati attuali con quelli di un backup",
+      "restoreConfirm": "Ripristinare un backup? Tutti i dati attuali verranno sostituiti.",
+      "perHour": "/ora"
     }
   },
   "update": {

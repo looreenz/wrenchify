@@ -335,6 +335,22 @@
     "validation": {
       "hourlyRatePositive": "La tarifa por hora debe ser mayor o igual a cero",
       "vatRateRange": "El IVA debe estar entre 0% y 100%"
+    },
+    "view": {
+      "subtitle": "Los cambios se guardan automáticamente",
+      "saved": "Guardado",
+      "shop": "Taller",
+      "shopHint": "El nombre aparece en los mensajes enviados a los clientes",
+      "pricing": "Precios e IVA",
+      "rateHint": "Valor inicial para presupuestos y órdenes de trabajo",
+      "vatHint": "El IVA se aplica solo a los repuestos, no a la mano de obra",
+      "language": "Idioma",
+      "languageHint": "Idioma de la interfaz. Los mensajes a los clientes usan el idioma de cada cliente.",
+      "backup": "Backup y datos",
+      "exportHint": "Guarda una copia completa de la base de datos en un archivo",
+      "restoreHint": "Sustituye todos los datos actuales por los de un backup",
+      "restoreConfirm": "¿Restaurar un backup? Todos los datos actuales serán sustituidos.",
+      "perHour": "/hora"
     }
   },
   "update": {
