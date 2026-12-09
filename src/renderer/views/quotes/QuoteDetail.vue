@@ -99,6 +99,9 @@
           <n-button type="info" data-testid="quote-copy-message" @click="handleCopyMessage">
             {{ $t('quote.message.copy') }}
           </n-button>
+          <n-button type="success" data-testid="quote-send-whatsapp" @click="handleSendWhatsApp">
+            {{ $t('quote.message.sendWhatsApp') }}
+          </n-button>
           <n-button v-if="quote.status === 'draft'" type="success" data-testid="quote-accept" @click="handleAccept">
             {{ $t('quote.statusAccepted') }}
           </n-button>
@@ -137,6 +140,7 @@ import { useSettingsStore } from '../../stores/settings'
 import type { Customer, Quote, QuoteItem, QuoteStatus, WorkOrderItemType } from '../../../shared/types'
 import { buildQuoteMessage } from '../../../shared/buildQuoteMessage'
 import { calcTotals } from '../../../shared/calcTotals'
+import { buildWhatsAppUrl } from '../../../shared/buildWhatsAppUrl'
 import { i18n } from '../../../i18n'
 
 const route = useRoute()
@@ -247,8 +251,7 @@ async function handleConvert(): Promise<void> {
   }
 }
 
-async function handleCopyMessage(): Promise<void> {
-  if (!quote.value) return
+function createMessage(currentQuote: Quote): string {
   const locale = customer.value?.preferred_language ?? 'it'
   const tc = (key: string, params?: Record<string, string | number>) =>
     i18n.global.t(key, params ?? {}, { locale })
@@ -258,7 +261,7 @@ async function handleCopyMessage(): Promise<void> {
     ? tc('quote.message.greeting', { name: firstName })
     : tc('quote.message.greetingGeneric')
 
-  const message = buildQuoteMessage(quote.value, lineItems.value, vehicleName.value, {
+  return buildQuoteMessage(currentQuote, lineItems.value, vehicleName.value, {
     greeting,
     intro: tc('quote.message.intro', { vehicle: vehicleName.value }),
     workLabel: tc('quote.message.workLabel'),
@@ -270,12 +273,23 @@ async function handleCopyMessage(): Promise<void> {
     notesLabel: tc('quote.message.notesLabel'),
     closing: tc('quote.message.closing')
   })
+}
+
+async function handleCopyMessage(): Promise<void> {
+  if (!quote.value) return
+  const message = createMessage(quote.value)
   try {
     await navigator.clipboard.writeText(message)
     window.alert(t('quote.message.copied'))
   } catch {
     window.alert(t('quote.message.copyError'))
   }
+}
+
+function handleSendWhatsApp(): void {
+  if (!quote.value) return
+  // The main process denies the popup and opens the URL in the default browser
+  window.open(buildWhatsAppUrl(customer.value?.phone, createMessage(quote.value)), '_blank', 'noopener')
 }
 
 function formatDate(value: string): string {

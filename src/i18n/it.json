@@ -121,6 +121,7 @@
     },
     "message": {
       "copy": "Copia messaggio",
+      "sendWhatsApp": "Invia con WhatsApp",
       "copied": "Messaggio copiato",
       "copyError": "Impossibile copiare il messaggio",
       "greeting": "Ciao {name},",
