@@ -29,8 +29,7 @@
     "vehicles": "Veicoli",
     "quotes": "Preventivi",
     "workOrders": "Ordini di lavoro",
-    "settings": "Impostazioni"
-,
+    "settings": "Impostazioni",
     "section": "Gestione"
   },
   "customer": {
@@ -274,6 +273,18 @@
       "current": "Mese corrente",
       "previous": "Mese precedente",
       "change": "Variazione"
+    },
+    "vsPrevious": "vs mese precedente",
+    "viewAll": "Vedi tutti",
+    "today": "Oggi",
+    "trendSubtitle": "Ultimi 12 mesi, mese corrente evidenziato",
+    "drafts": {
+      "title": "Preventivi in bozza",
+      "empty": "Nessun preventivo in bozza"
+    },
+    "unpaid": {
+      "title": "Ordini da saldare",
+      "empty": "Tutti gli ordini sono saldati"
     }
   },
   "common": {

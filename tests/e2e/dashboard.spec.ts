@@ -44,7 +44,7 @@ test.describe('dashboard landing page', () => {
     const page = await electronApp.firstWindow()
     await page.waitForURL(/#\/dashboard$/)
 
-    await expect(page.getByText('Dashboard')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
     await expect(page.locator('.kpi-card')).toHaveCount(4)
 
     await electronApp.close()
@@ -83,7 +83,8 @@ test.describe('dashboard landing page', () => {
 
     const dashboardMenuItem = page.locator('.n-menu-item', { hasText: 'Dashboard' })
     await expect(dashboardMenuItem).toBeVisible()
-    await expect(dashboardMenuItem).toHaveClass(/n-menu-item--selected/)
+    // Naive UI marks the selected state on the item content, not the item itself
+    await expect(dashboardMenuItem.locator('.n-menu-item-content')).toHaveClass(/n-menu-item-content--selected/)
 
     await electronApp.close()
   })

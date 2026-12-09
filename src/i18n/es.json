@@ -29,8 +29,7 @@
     "vehicles": "Vehículos",
     "quotes": "Presupuestos",
     "workOrders": "Órdenes de trabajo",
-    "settings": "Configuración"
-,
+    "settings": "Configuración",
     "section": "Gestión"
   },
   "customer": {
@@ -274,6 +273,18 @@
       "current": "Mes actual",
       "previous": "Mes anterior",
       "change": "Cambio"
+    },
+    "vsPrevious": "vs mes anterior",
+    "viewAll": "Ver todos",
+    "today": "Hoy",
+    "trendSubtitle": "Últimos 12 meses, mes actual destacado",
+    "drafts": {
+      "title": "Presupuestos en borrador",
+      "empty": "No hay presupuestos en borrador"
+    },
+    "unpaid": {
+      "title": "Órdenes pendientes de cobro",
+      "empty": "Todas las órdenes están cobradas"
     }
   },
   "common": {

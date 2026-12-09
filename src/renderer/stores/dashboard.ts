@@ -27,7 +27,9 @@ export const useDashboardStore = defineStore('dashboard', () => {
   const dateRange = ref<DateRange>(getDefaultDateRange())
 
   async function fetchKPIs(range?: DateRange): Promise<void> {
-    const targetRange = range ?? dateRange.value
+    // IPC uses structured clone, which rejects Vue's reactive proxies: send a plain copy
+    const source = range ?? dateRange.value
+    const targetRange: DateRange = { start: source.start, end: source.end }
     loading.value = true
     error.value = null
     try {
