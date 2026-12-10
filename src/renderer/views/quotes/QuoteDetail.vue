@@ -198,7 +198,7 @@
         </div>
       </template>
 
-      <n-empty v-else-if="!loading" :description="$t('app.noResults')" />
+      <NotFoundState v-else-if="!loading" back-route="QuoteList" :back-label="$t('quote.title')" />
     </n-spin>
   </div>
 </template>
@@ -207,6 +207,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import NotFoundState from '../../components/NotFoundState.vue'
 import { useNotify } from '../../composables/useNotify'
 import { NButton, NEmpty, NSpin } from 'naive-ui'
 import { ArrowRight, Car, Check, ChevronLeft, Copy, MessageCircle, Pencil, X } from 'lucide-vue-next'

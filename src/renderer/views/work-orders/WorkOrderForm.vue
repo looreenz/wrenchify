@@ -218,6 +218,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { useNotFound } from '../../composables/useNotFound'
 import { useNotify } from '../../composables/useNotify'
 import type { FormInst, FormRules } from 'naive-ui'
 import {
@@ -245,6 +246,7 @@ import type { DocumentTotals, WorkOrder, WorkOrderCreate, WorkOrderUpdate } from
 
 const route = useRoute()
 const router = useRouter()
+const showNotFound = useNotFound()
 const { t } = useI18n()
 const notify = useNotify()
 const workOrderStore = useWorkOrderStore()
@@ -396,6 +398,8 @@ onMounted(async () => {
         orderNumber.value = workOrder.order_number
         workOrderTotalCost.value = workOrder.customer_total
         paymentStatus.value = workOrder.payment_status
+      } else {
+        showNotFound()
       }
     } finally {
       loading.value = false

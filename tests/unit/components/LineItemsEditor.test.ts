@@ -12,6 +12,10 @@ vi.mock('../../../src/renderer/composables/useNotify', () => ({
   useNotify: () => ({ error: vi.fn(), errorText: vi.fn(), success: vi.fn() })
 }))
 
+vi.mock('../../../src/renderer/composables/useConfirm', () => ({
+  useConfirm: () => vi.fn().mockResolvedValue(true)
+}))
+
 const mockQuoteStore = {
   getById: vi.fn(),
   getLineItems: vi.fn(),

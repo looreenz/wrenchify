@@ -126,6 +126,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { useConfirm } from '../../composables/useConfirm'
 import { useNotify } from '../../composables/useNotify'
 import { NButton, NInput, NSpin } from 'naive-ui'
 import { Eye, Pencil, Plus, Search, Trash2 } from 'lucide-vue-next'
@@ -151,6 +152,7 @@ const STATUSES: QuoteStatus[] = ['draft', 'accepted', 'rejected', 'converted']
 const router = useRouter()
 const { t, locale } = useI18n()
 const notify = useNotify()
+const confirm = useConfirm()
 const quoteStore = useQuoteStore()
 const customerStore = useCustomerStore()
 const vehicleStore = useVehicleStore()
@@ -312,7 +314,7 @@ function handleEdit(row: Quote): void {
 }
 
 async function handleDelete(row: Quote): Promise<void> {
-  if (!window.confirm(t('app.confirmDelete'))) return
+  if (!(await confirm(t('app.confirmDelete')))) return
   try {
     await quoteStore.remove(row.id)
   } catch (error) {

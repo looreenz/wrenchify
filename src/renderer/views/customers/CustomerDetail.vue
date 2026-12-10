@@ -201,7 +201,7 @@
         </div>
       </template>
 
-      <n-empty v-else-if="!loading" :description="$t('app.noResults')" />
+      <NotFoundState v-else-if="!loading" back-route="CustomerList" :back-label="$t('customer.title')" />
     </n-spin>
   </div>
 </template>
@@ -210,8 +210,10 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import NotFoundState from '../../components/NotFoundState.vue'
+import { useConfirm } from '../../composables/useConfirm'
 import { useNotify } from '../../composables/useNotify'
-import { NButton, NEmpty, NSpin } from 'naive-ui'
+import { NButton, NSpin } from 'naive-ui'
 import { ChevronLeft, Mail, MapPin, Pencil, Phone, Plus } from 'lucide-vue-next'
 import HazardButton from '../../components/industrial/HazardButton.vue'
 import StatusLamp from '../../components/industrial/StatusLamp.vue'
@@ -226,6 +228,7 @@ const route = useRoute()
 const router = useRouter()
 const { t, locale } = useI18n()
 const notify = useNotify()
+const confirm = useConfirm()
 const customerStore = useCustomerStore()
 const vehicleStore = useVehicleStore()
 const quoteStore = useQuoteStore()
@@ -374,7 +377,7 @@ async function handleDelete(): Promise<void> {
     notify.errorText(t('customer.messages.deleteBlocked'))
     return
   }
-  if (!window.confirm(t('customer.messages.deleteConfirm', { count: vehicles.value.length }))) return
+  if (!(await confirm(t('customer.messages.deleteConfirm', { count: vehicles.value.length }, vehicles.value.length)))) return
   try {
     await customerStore.remove(customerId.value)
     void router.push({ name: 'CustomerList' })

@@ -107,6 +107,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { useNotFound } from '../../composables/useNotFound'
 import { useNotify } from '../../composables/useNotify'
 import type { FormInst, FormRules } from 'naive-ui'
 import {
@@ -126,6 +127,7 @@ import type { VehicleCreate, VehicleUpdate } from '../../../shared/types'
 
 const route = useRoute()
 const router = useRouter()
+const showNotFound = useNotFound()
 const { t } = useI18n()
 const notify = useNotify()
 const vehicleStore = useVehicleStore()
@@ -229,6 +231,8 @@ onMounted(async () => {
         formValue.year = vehicle.year
         formValue.vin = vehicle.vin ?? ''
         formValue.notes = vehicle.notes ?? ''
+      } else {
+        showNotFound()
       }
     } finally {
       loading.value = false
