@@ -15,6 +15,13 @@ describe('errorMessageKey', () => {
     )
   })
 
+  it('maps billing guard codes from the repositories', () => {
+    expect(errorMessageKey('Error: CUSTOMER_HAS_HISTORY')).toBe('customer.messages.deleteBlocked')
+    expect(errorMessageKey('Error: TOTAL_BELOW_PAID')).toBe('workOrder.view.totalBelowPaid')
+    expect(errorMessageKey('Error: WORK_ORDER_PAID_LOCKED')).toBe('workOrder.view.paidLocked')
+    expect(errorMessageKey('Error: Cannot edit line items on a paid work order')).toBe('workOrder.view.paidLocked')
+  })
+
   it('falls back to the generic error', () => {
     expect(errorMessageKey(new Error('SQLITE_BUSY'))).toBe('app.error')
     expect(errorMessageKey(undefined)).toBe('app.error')

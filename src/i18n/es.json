@@ -55,7 +55,8 @@
       "created": "Cliente creado",
       "updated": "Cliente actualizado",
       "deleted": "Cliente eliminado",
-      "deleteConfirm": "¿Eliminar el cliente? También se eliminarán {count} vehículos asociados."
+      "deleteConfirm": "¿Eliminar el cliente? También se eliminarán {count} vehículos asociados.",
+      "deleteBlocked": "No se puede eliminar el cliente: tiene presupuestos u órdenes de trabajo registrados."
     },
     "list": {
       "searchPlaceholder": "Buscar por nombre, teléfono o email",
@@ -282,7 +283,9 @@
       "work": "Trabajo",
       "summary": "Resumen",
       "fromQuote": "Desde presupuesto",
-      "laborHint": "Sin IVA"
+      "laborHint": "Sin IVA",
+      "paidLocked": "Orden pagada: el cliente, el vehículo, la fecha de entrada, la mano de obra y los recambios ya no se pueden modificar. Aún puedes actualizar la salida, los km, la descripción y las notas.",
+      "totalBelowPaid": "Cambio no guardado: el total de la orden quedaría por debajo del importe ya pagado por el cliente."
     }
   },
   "lineItem": {
@@ -317,7 +320,8 @@
     "edit": "Editar pago",
     "validation": {
       "amountRequired": "El importe es obligatorio",
-      "amountPositive": "El importe debe ser mayor que cero"
+      "amountPositive": "El importe debe ser mayor que cero",
+      "exceedsBalance": "El importe supera el saldo pendiente ({balance})"
     }
   },
   "settings": {

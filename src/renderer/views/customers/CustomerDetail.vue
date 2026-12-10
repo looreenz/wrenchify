@@ -370,6 +370,10 @@ function openWorkOrder(id: number): void {
 }
 
 async function handleDelete(): Promise<void> {
+  if (quotes.value.length > 0 || workOrders.value.length > 0) {
+    notify.errorText(t('customer.messages.deleteBlocked'))
+    return
+  }
   if (!window.confirm(t('customer.messages.deleteConfirm', { count: vehicles.value.length }))) return
   try {
     await customerStore.remove(customerId.value)

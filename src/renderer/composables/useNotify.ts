@@ -6,6 +6,10 @@ import { useI18n } from 'vue-i18n'
 // back to the generic error.
 const KNOWN_ERRORS: Array<{ match: string; key: string }> = [
   { match: 'is already registered', key: 'vehicle.messages.duplicatePlate' },
+  { match: 'CUSTOMER_HAS_HISTORY', key: 'customer.messages.deleteBlocked' },
+  { match: 'TOTAL_BELOW_PAID', key: 'workOrder.view.totalBelowPaid' },
+  { match: 'WORK_ORDER_PAID_LOCKED', key: 'workOrder.view.paidLocked' },
+  { match: 'paid work order', key: 'workOrder.view.paidLocked' },
   { match: 'Cannot delete vehicle with existing work orders', key: 'vehicle.messages.cannotDeleteWithWorkOrders' }
 ]
 
