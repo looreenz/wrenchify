@@ -148,7 +148,14 @@
         </div>
       </template>
 
-      <n-empty v-else-if="!loading" :description="$t('app.noResults')" />
+      <n-empty v-else-if="!loading" :description="$t(loadFailed ? 'app.error' : 'vehicle.view.notFound')" data-testid="vehicle-not-found">
+        <template #extra>
+          <n-button size="small" @click="goTo('VehicleList')">
+            <template #icon><ChevronLeft :size="14" /></template>
+            {{ $t('vehicle.title') }}
+          </n-button>
+        </template>
+      </n-empty>
     </n-spin>
   </div>
 </template>
@@ -222,22 +229,31 @@ const statusTabs = computed(() => [
   { value: 'paid' as StatusFilter, label: t('workOrder.paymentPaid') }
 ])
 
+const loadFailed = ref(false)
+
+// The vehicle is loaded on its own: a failing history, owner or settings
+// request must not hide the vehicle behind an empty page.
 onMounted(async () => {
   loading.value = true
   try {
-    const [found, timeline] = await Promise.all([
-      vehicleStore.getById(vehicleId.value),
-      vehicleStore.getTimeline(vehicleId.value),
-      settingsStore.load()
-    ])
-    vehicle.value = found
-    entries.value = timeline
-    if (found) {
-      owner.value = await customerStore.getById(found.customer_id)
-    }
+    vehicle.value = await vehicleStore.getById(vehicleId.value)
+  } catch (error) {
+    loadFailed.value = true
+    notify.error(error)
   } finally {
     loading.value = false
   }
+  if (!vehicle.value) return
+
+  const [timeline, ownerResult, settings] = await Promise.allSettled([
+    vehicleStore.getTimeline(vehicleId.value),
+    customerStore.getById(vehicle.value.customer_id),
+    settingsStore.load()
+  ])
+  if (timeline.status === 'fulfilled') entries.value = timeline.value
+  if (ownerResult.status === 'fulfilled') owner.value = ownerResult.value
+  const failed = [timeline, ownerResult, settings].find((r) => r.status === 'rejected')
+  if (failed && failed.status === 'rejected') notify.error(failed.reason)
 })
 
 function capitalize(value: string): string {
