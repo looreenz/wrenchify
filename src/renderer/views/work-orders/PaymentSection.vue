@@ -41,6 +41,7 @@
         <n-input-number
           v-model:value="editForm.amount"
           :min="0.01"
+          :max="maxEditAmount"
           :precision="2"
           class="edit-field"
         />
@@ -93,6 +94,7 @@
       <n-input-number
         v-model:value="newForm.amount"
         :min="0.01"
+        :max="Math.max(remainingBalance, 0.01)"
         :precision="2"
         class="edit-field"
         :input-props="{ 'data-testid': 'payment-amount' }"
@@ -178,6 +180,23 @@ const remainingBalance = computed(() => {
   return props.totalCost - runningTotal.value
 })
 
+const maxEditAmount = computed(() => {
+  const editing = payments.value.find((p) => p.id === editingId.value)
+  return Math.max(remainingBalance.value + (editing?.amount ?? 0), 0.01)
+})
+
+function exceedsBalance(amount: number, available: number): boolean {
+  return Math.round(amount * 100) > Math.round(available * 100)
+}
+
+function alertError(error: unknown, available: number): void {
+  if (String(error).includes('PAYMENT_EXCEEDS_BALANCE')) {
+    window.alert(t('payment.validation.exceedsBalance', { balance: formatCurrency(available) }))
+  } else {
+    window.alert(t('app.error'))
+  }
+}
+
 onMounted(() => {
   void loadPayments()
 })
@@ -241,6 +260,11 @@ function handleCancel(): void {
 }
 
 async function handleCreate(): Promise<void> {
+  const available = remainingBalance.value
+  if (exceedsBalance(newForm.value.amount ?? 0, available)) {
+    window.alert(t('payment.validation.exceedsBalance', { balance: formatCurrency(available) }))
+    return
+  }
   try {
     await paymentStore.create({
       ...newForm.value,
@@ -249,13 +273,18 @@ async function handleCreate(): Promise<void> {
     isAdding.value = false
     await loadPayments()
     emit('updated')
-  } catch {
-    window.alert(t('app.error'))
+  } catch (error) {
+    alertError(error, available)
   }
 }
 
 async function handleSave(): Promise<void> {
   if (editingId.value === null) return
+  const available = maxEditAmount.value
+  if (exceedsBalance(editForm.value.amount, available)) {
+    window.alert(t('payment.validation.exceedsBalance', { balance: formatCurrency(available) }))
+    return
+  }
   try {
     await paymentStore.update(editingId.value, {
       work_order_id: props.workOrderId,
@@ -267,8 +296,8 @@ async function handleSave(): Promise<void> {
     editingId.value = null
     await loadPayments()
     emit('updated')
-  } catch {
-    window.alert(t('app.error'))
+  } catch (error) {
+    alertError(error, available)
   }
 }
 

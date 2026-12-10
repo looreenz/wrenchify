@@ -34,6 +34,29 @@ function validatePayment(data: PaymentCreate | PaymentUpdate, isCreate = false):
   }
 }
 
+// Error codes are matched by the renderer to show a translated message
+export const PAYMENT_EXCEEDS_BALANCE = 'PAYMENT_EXCEEDS_BALANCE'
+
+function toCents(value: number): number {
+  return Math.round(value * 100)
+}
+
+function assertWithinBalance(workOrderId: number, amount: number, excludePaymentId?: number): void {
+  const db = getDatabase()
+  const row = db
+    .prepare(
+      `SELECT wo.customer_total AS total,
+              COALESCE((SELECT SUM(amount) FROM payments WHERE work_order_id = wo.id AND id != ?), 0) AS paid
+       FROM work_orders wo WHERE wo.id = ?`
+    )
+    .get(excludePaymentId ?? -1, workOrderId) as { total: number; paid: number } | undefined
+
+  if (!row) return
+  if (toCents(Number(row.paid)) + toCents(amount) > toCents(Number(row.total))) {
+    throw new Error(PAYMENT_EXCEEDS_BALANCE)
+  }
+}
+
 export function listByWorkOrder(workOrderId: number): Payment[] {
   const db = getDatabase()
   const rows = db
@@ -64,6 +87,8 @@ export function create(data: PaymentCreate): Payment {
   if (workOrder.payment_status === 'paid') {
     throw new Error('Cannot add payments to a paid work order')
   }
+
+  assertWithinBalance(workOrderId, data.amount)
 
   const paymentDate = data.payment_date ?? new Date().toISOString().slice(0, 10)
 
@@ -112,6 +137,8 @@ export function update(id: number, data: PaymentUpdate): Payment {
   if (workOrder.payment_status === 'paid') {
     throw new Error('Cannot edit payments on a paid work order')
   }
+
+  assertWithinBalance(workOrderId, amount, id)
 
   const result = db
     .prepare(

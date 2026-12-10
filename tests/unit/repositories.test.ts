@@ -119,6 +119,15 @@ describe('customer repository', () => {
     customerRepository.remove(customer.id)
     expect(vehicleRepository.list()).toHaveLength(0)
   })
+
+  it('refuses to delete a customer with quotes or work orders', () => {
+    const customer = seedCustomer()
+    const vehicle = seedVehicle(customer.id)
+    workOrderRepository.create({ customer_id: customer.id, vehicle_id: vehicle.id })
+
+    expect(() => customerRepository.remove(customer.id)).toThrow('CUSTOMER_HAS_HISTORY')
+    expect(customerRepository.getById(customer.id)).toBeDefined()
+  })
 })
 
 describe('vehicle repository', () => {
@@ -452,7 +461,7 @@ describe('work order repository', () => {
 
     paymentRepository.create({
       work_order_id: workOrder.id,
-      amount: 121,
+      amount: 100,
       payment_method: 'cash'
     })
 
@@ -485,7 +494,7 @@ describe('payment repository', () => {
 
     paymentRepository.create({
       work_order_id: workOrder.id,
-      amount: 121,
+      amount: 100,
       payment_method: 'cash'
     })
 
@@ -505,7 +514,7 @@ describe('payment repository', () => {
 
     paymentRepository.create({
       work_order_id: workOrder.id,
-      amount: 121,
+      amount: 100,
       payment_method: 'cash'
     })
 
@@ -516,6 +525,40 @@ describe('payment repository', () => {
         payment_method: 'cash'
       })
     ).toThrow()
+  })
+
+  it('rejects a payment larger than the remaining balance', () => {
+    const customer = seedCustomer()
+    const vehicle = seedVehicle(customer.id)
+    const workOrder = workOrderRepository.create({
+      customer_id: customer.id,
+      vehicle_id: vehicle.id,
+      labor_hours: 1,
+      hourly_rate: 100
+    })
+
+    paymentRepository.create({ work_order_id: workOrder.id, amount: 50, payment_method: 'cash' })
+
+    expect(() =>
+      paymentRepository.create({ work_order_id: workOrder.id, amount: 51, payment_method: 'cash' })
+    ).toThrow('PAYMENT_EXCEEDS_BALANCE')
+    expect(workOrderRepository.getById(workOrder.id)?.payment_status).toBe('partial')
+  })
+
+  it('rejects editing a payment above the remaining balance', () => {
+    const customer = seedCustomer()
+    const vehicle = seedVehicle(customer.id)
+    const workOrder = workOrderRepository.create({
+      customer_id: customer.id,
+      vehicle_id: vehicle.id,
+      labor_hours: 1,
+      hourly_rate: 100
+    })
+
+    const payment = paymentRepository.create({ work_order_id: workOrder.id, amount: 50, payment_method: 'cash' })
+
+    expect(() => paymentRepository.update(payment.id, { amount: 101 })).toThrow('PAYMENT_EXCEEDS_BALANCE')
+    expect(paymentRepository.update(payment.id, { amount: 100 }).amount).toBe(100)
   })
 
   it('rejects future payment dates', () => {
