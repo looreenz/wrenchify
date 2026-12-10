@@ -450,6 +450,10 @@ async function handleSave(): Promise<void> {
           window.alert(t('workOrder.view.paidLocked'))
           return
         }
+        if (String(error).includes('TOTAL_BELOW_PAID')) {
+          window.alert(t('workOrder.view.totalBelowPaid'))
+          return
+        }
         throw error
       }
       void router.push({ name: 'WorkOrderList' })

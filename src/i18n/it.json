@@ -282,7 +282,8 @@
       "summary": "Riepilogo",
       "fromQuote": "Da preventivo",
       "laborHint": "Senza IVA",
-      "paidLocked": "Ordine pagato: cliente, veicolo, data di ingresso, manodopera e ricambi non sono più modificabili. Puoi ancora aggiornare uscita, km, descrizione e note."
+      "paidLocked": "Ordine pagato: cliente, veicolo, data di ingresso, manodopera e ricambi non sono più modificabili. Puoi ancora aggiornare uscita, km, descrizione e note.",
+      "totalBelowPaid": "Modifica non salvata: il totale dell'ordine scenderebbe sotto l'importo già pagato dal cliente."
     }
   },
   "lineItem": {

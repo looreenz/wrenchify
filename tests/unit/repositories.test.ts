@@ -510,6 +510,59 @@ describe('work order repository', () => {
   })
 })
 
+describe('partially paid work orders', () => {
+  beforeEach(() => {
+    createTestDatabase()
+  })
+
+  // 2 h × 50 € = 100 € total, 60 € already paid
+  function seedPartiallyPaid(): ReturnType<typeof workOrderRepository.create> {
+    const customer = seedCustomer()
+    const vehicle = seedVehicle(customer.id)
+    const workOrder = workOrderRepository.create({
+      customer_id: customer.id,
+      vehicle_id: vehicle.id,
+      labor_hours: 2,
+      hourly_rate: 50
+    })
+    paymentRepository.create({ work_order_id: workOrder.id, amount: 60, payment_method: 'cash' })
+    return workOrder
+  }
+
+  it('refuses to lower the total below what was already paid', () => {
+    const workOrder = seedPartiallyPaid()
+
+    expect(() => workOrderRepository.update(workOrder.id, { labor_hours: 1 })).toThrow('TOTAL_BELOW_PAID')
+    const after = workOrderRepository.getById(workOrder.id)
+    expect(after?.labor_hours).toBe(2)
+    expect(after?.customer_total).toBe(100)
+  })
+
+  it('refuses to remove a line item when the total would drop below what was paid', () => {
+    const workOrder = seedPartiallyPaid()
+    const item = workOrderRepository.addLineItem(workOrder.id, {
+      description: 'Filtro',
+      quantity: 1,
+      customer_price: 100,
+      workshop_price: 50,
+      item_type: 'parts'
+    })
+    workOrderRepository.update(workOrder.id, { labor_hours: 0 })
+
+    expect(() => workOrderRepository.deleteLineItem(item.id)).toThrow('TOTAL_BELOW_PAID')
+    expect(() => workOrderRepository.updateLineItem(item.id, { customer_price: 10 })).toThrow('TOTAL_BELOW_PAID')
+    expect(workOrderRepository.getLineItems(workOrder.id)).toHaveLength(1)
+  })
+
+  it('marks the order paid when the total is lowered to exactly what was paid', () => {
+    const workOrder = seedPartiallyPaid()
+
+    const updated = workOrderRepository.update(workOrder.id, { labor_hours: 1.2 })
+    expect(updated.customer_total).toBe(60)
+    expect(updated.payment_status).toBe('paid')
+  })
+})
+
 describe('payment repository', () => {
   beforeEach(() => {
     createTestDatabase()
