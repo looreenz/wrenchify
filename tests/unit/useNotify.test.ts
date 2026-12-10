@@ -22,6 +22,11 @@ describe('errorMessageKey', () => {
     expect(errorMessageKey('Error: Cannot edit line items on a paid work order')).toBe('workOrder.view.paidLocked')
   })
 
+  it('maps quote validation codes', () => {
+    expect(errorMessageKey('Error: QUOTE_EMPTY')).toBe('quote.validation.empty')
+    expect(errorMessageKey('Error: LINE_ITEM_DESCRIPTION_REQUIRED')).toBe('lineItem.descriptionRequired')
+  })
+
   it('falls back to the generic error', () => {
     expect(errorMessageKey(new Error('SQLITE_BUSY'))).toBe('app.error')
     expect(errorMessageKey(undefined)).toBe('app.error')

@@ -207,6 +207,46 @@ describe('quote repository', () => {
     createTestDatabase()
   })
 
+  it('refuses to accept a quote worth 0 €', () => {
+    const customer = seedCustomer()
+    const vehicle = seedVehicle(customer.id)
+    const quote = quoteRepository.create({ customer_id: customer.id, vehicle_id: vehicle.id })
+
+    expect(() => quoteRepository.update(quote.id, { status: 'accepted' })).toThrow('QUOTE_EMPTY')
+    expect(quoteRepository.getById(quote.id)?.status).toBe('draft')
+
+    quoteRepository.update(quote.id, { labor_hours: 1, hourly_rate: 40 })
+    expect(quoteRepository.update(quote.id, { status: 'accepted' }).status).toBe('accepted')
+  })
+
+  it('requires a description on quote line items', () => {
+    const customer = seedCustomer()
+    const vehicle = seedVehicle(customer.id)
+    const quote = quoteRepository.create({ customer_id: customer.id, vehicle_id: vehicle.id })
+
+    expect(() =>
+      quoteRepository.addLineItem(quote.id, { description: '   ', quantity: 1, customer_price: 10, item_type: 'parts' })
+    ).toThrow('LINE_ITEM_DESCRIPTION_REQUIRED')
+
+    const item = quoteRepository.addLineItem(quote.id, {
+      description: 'Filtro',
+      quantity: 1,
+      customer_price: 10,
+      item_type: 'parts'
+    })
+    expect(() => quoteRepository.updateLineItem(item.id, { description: '' })).toThrow('LINE_ITEM_DESCRIPTION_REQUIRED')
+  })
+
+  it('requires a description on work order line items', () => {
+    const customer = seedCustomer()
+    const vehicle = seedVehicle(customer.id)
+    const workOrder = workOrderRepository.create({ customer_id: customer.id, vehicle_id: vehicle.id })
+
+    expect(() =>
+      workOrderRepository.addLineItem(workOrder.id, { description: '', quantity: 1, customer_price: 10, item_type: 'parts' })
+    ).toThrow('LINE_ITEM_DESCRIPTION_REQUIRED')
+  })
+
   it('generates auto-numbered quotes per day', () => {
     const customer = seedCustomer()
     const vehicle = seedVehicle(customer.id)
@@ -275,7 +315,12 @@ describe('quote repository', () => {
   it('only allows editing draft quotes', () => {
     const customer = seedCustomer()
     const vehicle = seedVehicle(customer.id)
-    const quote = quoteRepository.create({ customer_id: customer.id, vehicle_id: vehicle.id })
+    const quote = quoteRepository.create({
+      customer_id: customer.id,
+      vehicle_id: vehicle.id,
+      labor_hours: 1,
+      hourly_rate: 40
+    })
 
     quoteRepository.update(quote.id, { status: 'accepted' })
     expect(() => quoteRepository.update(quote.id, { labor_hours: 5 })).toThrow()

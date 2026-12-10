@@ -317,6 +317,10 @@ function handleCancel(): void {
 }
 
 async function handleSave(item: Item): Promise<void> {
+  if (!item.description.trim()) {
+    notify.errorText(t('lineItem.descriptionRequired'))
+    return
+  }
   if (isDraft.value) {
     editingId.value = null
     originalItem.value = null

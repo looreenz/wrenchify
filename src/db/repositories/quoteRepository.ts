@@ -164,6 +164,10 @@ export function create(data: QuoteCreate): Quote {
   return quote
 }
 
+// Error codes matched by the renderer to show a translated message
+export const QUOTE_EMPTY = 'QUOTE_EMPTY'
+export const LINE_ITEM_DESCRIPTION_REQUIRED = 'LINE_ITEM_DESCRIPTION_REQUIRED'
+
 export function update(id: number, data: QuoteUpdate): Quote {
   const db = getDatabase()
 
@@ -174,6 +178,10 @@ export function update(id: number, data: QuoteUpdate): Quote {
 
   if (existing.status !== 'draft') {
     throw new Error('Only draft quotes can be edited')
+  }
+
+  if (data.status === 'accepted' && existing.customer_total <= 0) {
+    throw new Error(QUOTE_EMPTY)
   }
 
   const vehicleId = 'vehicle_id' in data ? data.vehicle_id : existing.vehicle_id
@@ -270,6 +278,10 @@ export function addLineItem(quoteId: number, data: QuoteItemCreate): QuoteItem {
     throw new Error('Quantity must be greater than zero')
   }
 
+  if (!(data.description ?? '').trim()) {
+    throw new Error(LINE_ITEM_DESCRIPTION_REQUIRED)
+  }
+
   if (customerPrice < 0 || workshopPrice < 0) {
     throw new Error('Price must be non-negative')
   }
@@ -320,6 +332,10 @@ export function updateLineItem(itemId: number, data: QuoteItemUpdate): QuoteItem
 
   if (quantity <= 0) {
     throw new Error('Quantity must be greater than zero')
+  }
+
+  if (!description.trim()) {
+    throw new Error(LINE_ITEM_DESCRIPTION_REQUIRED)
   }
 
   if (customerPrice < 0 || workshopPrice < 0) {

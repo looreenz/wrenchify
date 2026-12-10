@@ -100,6 +100,7 @@ export function recalculateTotals(workOrderId: number): void {
 // The total can never drop below what was already collected. Callers run in
 // a transaction so the change that caused it is rolled back.
 export const TOTAL_BELOW_PAID = 'TOTAL_BELOW_PAID'
+export const LINE_ITEM_DESCRIPTION_REQUIRED = 'LINE_ITEM_DESCRIPTION_REQUIRED'
 
 function inTransaction<T>(fn: () => T): T {
   return getDatabase().transaction(fn)()
@@ -378,6 +379,10 @@ function addLineItemUnchecked(workOrderId: number, data: WorkOrderItemCreate): W
     throw new Error('Quantity must be greater than zero')
   }
 
+  if (!(data.description ?? '').trim()) {
+    throw new Error(LINE_ITEM_DESCRIPTION_REQUIRED)
+  }
+
   if (customerPrice < 0 || workshopPrice < 0) {
     throw new Error('Price must be non-negative')
   }
@@ -435,6 +440,10 @@ function updateLineItemUnchecked(itemId: number, data: WorkOrderItemUpdate): Wor
 
   if (quantity <= 0) {
     throw new Error('Quantity must be greater than zero')
+  }
+
+  if (!description.trim()) {
+    throw new Error(LINE_ITEM_DESCRIPTION_REQUIRED)
   }
 
   if (customerPrice < 0 || workshopPrice < 0) {

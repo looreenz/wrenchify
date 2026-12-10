@@ -165,7 +165,8 @@
     "statusRejected": "Rifiutato",
     "statusConverted": "Convertito",
     "validation": {
-      "vehicleRequired": "Il veicolo è obbligatorio"
+      "vehicleRequired": "Il veicolo è obbligatorio",
+      "empty": "Il preventivo è vuoto: aggiungi manodopera o almeno un ricambio con un prezzo."
     },
     "message": {
       "copy": "Copia messaggio",
@@ -303,7 +304,8 @@
     "typeLabor": "Lavoro",
     "vat": "IVA",
     "vatExempt": "Esente IVA",
-    "noVatLabor": "No IVA"
+    "noVatLabor": "No IVA",
+    "descriptionRequired": "Inserisci una descrizione per la riga."
   },
   "payment": {
     "title": "Pagamenti",
