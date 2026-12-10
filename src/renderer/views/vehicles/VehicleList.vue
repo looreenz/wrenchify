@@ -82,6 +82,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { useNotify } from '../../composables/useNotify'
 import { NButton, NInput, NSpin } from 'naive-ui'
 import { Car, Pencil, Plus, Search, Trash2 } from 'lucide-vue-next'
 import { useVehicleStore } from '../../stores/vehicles'
@@ -90,6 +91,7 @@ import type { Vehicle } from '../../../shared/types'
 
 const router = useRouter()
 const { t } = useI18n()
+const notify = useNotify()
 const vehicleStore = useVehicleStore()
 const customerStore = useCustomerStore()
 
@@ -140,13 +142,8 @@ async function handleDelete(row: Vehicle): Promise<void> {
   if (!window.confirm(t('vehicle.messages.deleteConfirm'))) return
   try {
     await vehicleStore.remove(row.id)
-  } catch (err) {
-    const errorMessage = err instanceof Error ? err.message : String(err)
-    if (errorMessage.includes('Cannot delete vehicle with existing work orders')) {
-      window.alert(t('vehicle.messages.cannotDeleteWithWorkOrders'))
-    } else {
-      window.alert(t('app.error'))
-    }
+  } catch (error) {
+    notify.error(error)
   }
 }
 </script>

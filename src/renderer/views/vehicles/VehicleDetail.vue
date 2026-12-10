@@ -157,6 +157,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { useNotify } from '../../composables/useNotify'
 import { NButton, NEmpty, NSpin } from 'naive-ui'
 import { Car, ChevronLeft, Pencil, Plus, Wrench } from 'lucide-vue-next'
 import HazardButton from '../../components/industrial/HazardButton.vue'
@@ -171,6 +172,7 @@ type StatusFilter = WorkOrderPaymentStatus | 'all'
 const route = useRoute()
 const router = useRouter()
 const { t, locale } = useI18n()
+const notify = useNotify()
 const vehicleStore = useVehicleStore()
 const customerStore = useCustomerStore()
 const settingsStore = useSettingsStore()
@@ -310,13 +312,8 @@ async function handleDelete(): Promise<void> {
   try {
     await vehicleStore.remove(vehicleId.value)
     void router.push({ name: 'VehicleList' })
-  } catch (err) {
-    const errorMessage = err instanceof Error ? err.message : String(err)
-    if (errorMessage.includes('Cannot delete vehicle with existing work orders')) {
-      window.alert(t('vehicle.messages.cannotDeleteWithWorkOrders'))
-    } else {
-      window.alert(t('app.error'))
-    }
+  } catch (error) {
+    notify.error(error)
   }
 }
 </script>

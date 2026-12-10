@@ -1,12 +1,14 @@
 <template>
   <n-config-provider :theme="theme" :theme-overrides="themeOverrides">
-    <router-view />
-    <update-notification />
+    <n-message-provider placement="top-right">
+      <router-view />
+      <update-notification />
+    </n-message-provider>
   </n-config-provider>
 </template>
 
 <script setup lang="ts">
-import { NConfigProvider } from 'naive-ui'
+import { NConfigProvider, NMessageProvider } from 'naive-ui'
 import { onMounted } from 'vue'
 import { useTheme } from './composables/useTheme'
 import { useAutoUpdater } from './composables/useAutoUpdater'

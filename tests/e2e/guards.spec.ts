@@ -54,8 +54,9 @@ test('overpayment is refused and a customer with history cannot be deleted', asy
   // Deleting the customer is blocked with a clear message, before any confirm
   await page.goto(`${appBase}#/customers/1`)
   await page.getByRole('button', { name: 'Elimina' }).first().click()
-  await expect.poll(() => dialogs.at(-1)).toContain('Impossibile eliminare il cliente')
-  expect(dialogs).toHaveLength(1)
+  await expect(page.locator('.n-message').getByText(/Impossibile eliminare il cliente/)).toBeVisible()
+  // Blocked up front: no confirm dialog is shown
+  expect(dialogs).toHaveLength(0)
   await expect(page).toHaveURL(/#\/customers\/1$/)
 
   await electronApp.close()

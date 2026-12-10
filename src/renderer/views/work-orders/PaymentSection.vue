@@ -119,6 +119,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useNotify } from '../../composables/useNotify'
 import {
   NButton,
   NDatePicker,
@@ -143,6 +144,7 @@ const emit = defineEmits<{
 }>()
 
 const { t, locale } = useI18n()
+const notify = useNotify()
 const paymentStore = usePaymentStore()
 
 const payments = ref<Payment[]>([])
@@ -191,10 +193,14 @@ function exceedsBalance(amount: number, available: number): boolean {
 
 function alertError(error: unknown, available: number): void {
   if (String(error).includes('PAYMENT_EXCEEDS_BALANCE')) {
-    window.alert(t('payment.validation.exceedsBalance', { balance: formatCurrency(available) }))
+    notifyExceedsBalance(available)
   } else {
-    window.alert(t('app.error'))
+    notify.error(error)
   }
+}
+
+function notifyExceedsBalance(available: number): void {
+  notify.errorText(t('payment.validation.exceedsBalance', { balance: formatCurrency(available) }))
 }
 
 onMounted(() => {
@@ -262,7 +268,7 @@ function handleCancel(): void {
 async function handleCreate(): Promise<void> {
   const available = remainingBalance.value
   if (exceedsBalance(newForm.value.amount ?? 0, available)) {
-    window.alert(t('payment.validation.exceedsBalance', { balance: formatCurrency(available) }))
+    notifyExceedsBalance(available)
     return
   }
   try {
@@ -282,7 +288,7 @@ async function handleSave(): Promise<void> {
   if (editingId.value === null) return
   const available = maxEditAmount.value
   if (exceedsBalance(editForm.value.amount, available)) {
-    window.alert(t('payment.validation.exceedsBalance', { balance: formatCurrency(available) }))
+    notifyExceedsBalance(available)
     return
   }
   try {
@@ -307,8 +313,8 @@ async function handleDelete(payment: Payment): Promise<void> {
     await paymentStore.remove(payment.id, props.workOrderId)
     await loadPayments()
     emit('updated')
-  } catch {
-    window.alert(t('app.error'))
+  } catch (error) {
+    notify.error(error)
   }
 }
 </script>

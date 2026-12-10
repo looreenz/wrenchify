@@ -207,6 +207,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { useNotify } from '../../composables/useNotify'
 import { NButton, NEmpty, NSpin } from 'naive-ui'
 import { ArrowRight, Car, Check, ChevronLeft, Copy, MessageCircle, Pencil, X } from 'lucide-vue-next'
 import StatusLamp from '../../components/industrial/StatusLamp.vue'
@@ -223,6 +224,7 @@ import { i18n } from '../../../i18n'
 const route = useRoute()
 const router = useRouter()
 const { t, locale } = useI18n()
+const notify = useNotify()
 const quoteStore = useQuoteStore()
 const customerStore = useCustomerStore()
 const vehicleStore = useVehicleStore()
@@ -375,8 +377,8 @@ async function updateStatus(status: QuoteStatus): Promise<void> {
   try {
     await quoteStore.update(quote.value.id, { status })
     await loadQuote()
-  } catch {
-    window.alert(t('app.error'))
+  } catch (error) {
+    notify.error(error)
   }
 }
 
@@ -385,8 +387,8 @@ async function handleConvert(): Promise<void> {
   try {
     const workOrder = await quoteStore.convert(quote.value.id)
     void router.push({ name: 'WorkOrderEdit', params: { id: String(workOrder.id) } })
-  } catch {
-    window.alert(t('app.error'))
+  } catch (error) {
+    notify.error(error)
   }
 }
 
@@ -419,9 +421,9 @@ async function handleCopyMessage(): Promise<void> {
   const message = createMessage(quote.value)
   try {
     await navigator.clipboard.writeText(message)
-    window.alert(t('quote.message.copied'))
+    notify.success(t('quote.message.copied'))
   } catch {
-    window.alert(t('quote.message.copyError'))
+    notify.errorText(t('quote.message.copyError'))
   }
 }
 

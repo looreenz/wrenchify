@@ -152,6 +152,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { useNotify } from '../../composables/useNotify'
 import type { FormInst, FormRules } from 'naive-ui'
 import {
   NAlert,
@@ -176,6 +177,7 @@ import type { DocumentTotals, QuoteCreate, QuoteUpdate } from '../../../shared/t
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
+const notify = useNotify()
 const quoteStore = useQuoteStore()
 const customerStore = useCustomerStore()
 const vehicleStore = useVehicleStore()
@@ -325,13 +327,18 @@ async function handleDelete(): Promise<void> {
   try {
     await quoteStore.remove(quoteId.value)
     void router.push({ name: 'QuoteList' })
-  } catch {
-    window.alert(t('app.error'))
+  } catch (error) {
+    notify.error(error)
   }
 }
 
 async function handleSave(): Promise<void> {
-  await formRef.value?.validate()
+  try {
+    await formRef.value?.validate()
+  } catch {
+    // Invalid fields are already highlighted by the form
+    return
+  }
   const payload = makePayload()
   try {
     if (isEdit.value && quoteId.value !== null) {
@@ -351,8 +358,8 @@ async function handleSave(): Promise<void> {
       }
       void router.push({ name: 'QuoteList' })
     }
-  } catch {
-    window.alert(t('app.error'))
+  } catch (error) {
+    notify.error(error)
   }
 }
 

@@ -113,6 +113,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useNotify } from '../composables/useNotify'
 import {
   NButton,
   NCheckbox,
@@ -156,6 +157,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const notify = useNotify()
 const workOrderStore = useWorkOrderStore()
 const quoteStore = useQuoteStore()
 
@@ -351,18 +353,7 @@ async function handleSave(item: Item): Promise<void> {
     originalItem.value = null
     await loadItems()
   } catch (error) {
-    alertError(error)
-  }
-}
-
-function alertError(error: unknown): void {
-  const message = String(error)
-  if (message.includes('TOTAL_BELOW_PAID')) {
-    window.alert(t('workOrder.view.totalBelowPaid'))
-  } else if (message.includes('paid work order')) {
-    window.alert(t('workOrder.view.paidLocked'))
-  } else {
-    window.alert(t('app.error'))
+    notify.error(error)
   }
 }
 
@@ -384,7 +375,7 @@ async function handleDelete(item: Item): Promise<void> {
     }
     await loadItems()
   } catch (error) {
-    alertError(error)
+    notify.error(error)
   }
 }
 </script>

@@ -86,7 +86,8 @@ test('a partially paid work order cannot drop below the amount already paid', as
   // 1 h × 50 € = 50 € < 60 € paid: refused, the order stays as it was
   await page.locator('.labor-grid input').first().fill('1')
   await page.getByTestId('work-order-save').click()
-  await expect.poll(() => dialogs.at(-1)).toContain("sotto l'importo già pagato")
+  await expect(page.locator('.n-message').getByText(/sotto l'importo già pagato/)).toBeVisible()
+  expect(dialogs).toHaveLength(0)
   await expect(page).toHaveURL(/#\/work-orders\/\d+\/edit$/)
 
   await page.reload()
