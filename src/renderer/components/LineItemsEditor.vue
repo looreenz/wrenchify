@@ -113,6 +113,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useNotify } from '../composables/useNotify'
 import {
   NButton,
   NCheckbox,
@@ -156,6 +157,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const notify = useNotify()
 const workOrderStore = useWorkOrderStore()
 const quoteStore = useQuoteStore()
 
@@ -350,8 +352,8 @@ async function handleSave(item: Item): Promise<void> {
     editingId.value = null
     originalItem.value = null
     await loadItems()
-  } catch {
-    window.alert(t('app.error'))
+  } catch (error) {
+    notify.error(error)
   }
 }
 
@@ -372,8 +374,8 @@ async function handleDelete(item: Item): Promise<void> {
       await workOrderStore.deleteLineItem(item.id)
     }
     await loadItems()
-  } catch {
-    window.alert(t('app.error'))
+  } catch (error) {
+    notify.error(error)
   }
 }
 </script>

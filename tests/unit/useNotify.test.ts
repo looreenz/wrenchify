@@ -1,0 +1,22 @@
+import { describe, it, expect } from 'vitest'
+import { errorMessageKey } from '../../src/renderer/composables/useNotify'
+
+describe('errorMessageKey', () => {
+  it('maps a duplicate license plate to its own message', () => {
+    const error = new Error(
+      "Error invoking remote method 'vehicles:create': Error: License plate AA123BB is already registered"
+    )
+    expect(errorMessageKey(error)).toBe('vehicle.messages.duplicatePlate')
+  })
+
+  it('maps a vehicle with work orders to its own message', () => {
+    expect(errorMessageKey('Error: Cannot delete vehicle with existing work orders')).toBe(
+      'vehicle.messages.cannotDeleteWithWorkOrders'
+    )
+  })
+
+  it('falls back to the generic error', () => {
+    expect(errorMessageKey(new Error('SQLITE_BUSY'))).toBe('app.error')
+    expect(errorMessageKey(undefined)).toBe('app.error')
+  })
+})

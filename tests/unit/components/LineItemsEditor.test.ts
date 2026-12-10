@@ -7,6 +7,11 @@ import LineItemsEditor from '../../../src/renderer/components/LineItemsEditor.vu
 import { i18n } from '../../../src/i18n'
 import type { Quote, QuoteItem, WorkOrder, WorkOrderItem } from '../../../src/shared/types'
 
+// Notifications need an <n-message-provider> ancestor, which the app root supplies
+vi.mock('../../../src/renderer/composables/useNotify', () => ({
+  useNotify: () => ({ error: vi.fn(), errorText: vi.fn(), success: vi.fn() })
+}))
+
 const mockQuoteStore = {
   getById: vi.fn(),
   getLineItems: vi.fn(),

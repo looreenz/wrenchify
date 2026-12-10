@@ -117,6 +117,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useNotify } from '../../composables/useNotify'
 import {
   NButton,
   NDatePicker,
@@ -141,6 +142,7 @@ const emit = defineEmits<{
 }>()
 
 const { t, locale } = useI18n()
+const notify = useNotify()
 const paymentStore = usePaymentStore()
 
 const payments = ref<Payment[]>([])
@@ -249,8 +251,8 @@ async function handleCreate(): Promise<void> {
     isAdding.value = false
     await loadPayments()
     emit('updated')
-  } catch {
-    window.alert(t('app.error'))
+  } catch (error) {
+    notify.error(error)
   }
 }
 
@@ -267,8 +269,8 @@ async function handleSave(): Promise<void> {
     editingId.value = null
     await loadPayments()
     emit('updated')
-  } catch {
-    window.alert(t('app.error'))
+  } catch (error) {
+    notify.error(error)
   }
 }
 
@@ -278,8 +280,8 @@ async function handleDelete(payment: Payment): Promise<void> {
     await paymentStore.remove(payment.id, props.workOrderId)
     await loadPayments()
     emit('updated')
-  } catch {
-    window.alert(t('app.error'))
+  } catch (error) {
+    notify.error(error)
   }
 }
 </script>

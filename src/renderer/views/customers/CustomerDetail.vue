@@ -210,6 +210,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { useNotify } from '../../composables/useNotify'
 import { NButton, NEmpty, NSpin } from 'naive-ui'
 import { ChevronLeft, Mail, MapPin, Pencil, Phone, Plus } from 'lucide-vue-next'
 import HazardButton from '../../components/industrial/HazardButton.vue'
@@ -224,6 +225,7 @@ import type { Customer, QuoteStatus, WorkOrderPaymentStatus } from '../../../sha
 const route = useRoute()
 const router = useRouter()
 const { t, locale } = useI18n()
+const notify = useNotify()
 const customerStore = useCustomerStore()
 const vehicleStore = useVehicleStore()
 const quoteStore = useQuoteStore()
@@ -372,8 +374,8 @@ async function handleDelete(): Promise<void> {
   try {
     await customerStore.remove(customerId.value)
     void router.push({ name: 'CustomerList' })
-  } catch {
-    window.alert(t('app.error'))
+  } catch (error) {
+    notify.error(error)
   }
 }
 </script>

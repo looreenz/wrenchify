@@ -110,7 +110,8 @@
       "updated": "Veicolo aggiornato",
       "deleted": "Veicolo eliminato",
       "deleteConfirm": "Eliminare il veicolo? Gli ordini di lavoro associati ne impediranno l'eliminazione.",
-      "cannotDeleteWithWorkOrders": "Impossibile eliminare il veicolo: esistono ordini di lavoro associati. Elimina prima gli ordini di lavoro."
+      "cannotDeleteWithWorkOrders": "Impossibile eliminare il veicolo: esistono ordini di lavoro associati. Elimina prima gli ordini di lavoro.",
+      "duplicatePlate": "Targa già registrata su un altro veicolo."
     },
     "list": {
       "searchPlaceholder": "Cerca per targa, marca, modello o cliente",

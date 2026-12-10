@@ -215,6 +215,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { useNotify } from '../../composables/useNotify'
 import type { FormInst, FormRules } from 'naive-ui'
 import {
   NButton,
@@ -241,6 +242,7 @@ import type { DocumentTotals, WorkOrder, WorkOrderCreate, WorkOrderUpdate } from
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
+const notify = useNotify()
 const workOrderStore = useWorkOrderStore()
 const customerStore = useCustomerStore()
 const vehicleStore = useVehicleStore()
@@ -433,7 +435,12 @@ function handleCancel(): void {
 }
 
 async function handleSave(): Promise<void> {
-  await formRef.value?.validate()
+  try {
+    await formRef.value?.validate()
+  } catch {
+    // Invalid fields are already highlighted by the form
+    return
+  }
   const payload = makePayload()
   try {
     if (isEdit.value && workOrderId.value !== null) {
@@ -453,8 +460,8 @@ async function handleSave(): Promise<void> {
       }
       void router.push({ name: 'WorkOrderList' })
     }
-  } catch {
-    window.alert(t('app.error'))
+  } catch (error) {
+    notify.error(error)
   }
 }
 
