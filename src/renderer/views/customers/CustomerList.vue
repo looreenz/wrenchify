@@ -138,8 +138,10 @@ async function handleDelete(row: CustomerWithVehicleCount): Promise<void> {
   if (!window.confirm(t('customer.messages.deleteConfirm', { count: row.vehicle_count }))) return
   try {
     await customerStore.remove(row.id)
-  } catch {
-    window.alert(t('app.error'))
+  } catch (error) {
+    window.alert(
+      String(error).includes('CUSTOMER_HAS_HISTORY') ? t('customer.messages.deleteBlocked') : t('app.error')
+    )
   }
 }
 </script>

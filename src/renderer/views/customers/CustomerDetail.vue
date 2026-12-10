@@ -368,12 +368,18 @@ function openWorkOrder(id: number): void {
 }
 
 async function handleDelete(): Promise<void> {
+  if (quotes.value.length > 0 || workOrders.value.length > 0) {
+    window.alert(t('customer.messages.deleteBlocked'))
+    return
+  }
   if (!window.confirm(t('customer.messages.deleteConfirm', { count: vehicles.value.length }))) return
   try {
     await customerStore.remove(customerId.value)
     void router.push({ name: 'CustomerList' })
-  } catch {
-    window.alert(t('app.error'))
+  } catch (error) {
+    window.alert(
+      String(error).includes('CUSTOMER_HAS_HISTORY') ? t('customer.messages.deleteBlocked') : t('app.error')
+    )
   }
 }
 </script>
