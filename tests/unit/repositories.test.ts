@@ -466,6 +466,48 @@ describe('work order repository', () => {
       })
     ).toThrow()
   })
+
+  it('locks billing fields once a work order is paid', () => {
+    const customer = seedCustomer()
+    const vehicle = seedVehicle(customer.id)
+    const workOrder = workOrderRepository.create({
+      customer_id: customer.id,
+      vehicle_id: vehicle.id,
+      labor_hours: 1,
+      hourly_rate: 100
+    })
+    paymentRepository.create({ work_order_id: workOrder.id, amount: 100, payment_method: 'cash' })
+
+    expect(() => workOrderRepository.update(workOrder.id, { labor_hours: 3 })).toThrow('WORK_ORDER_PAID_LOCKED')
+    expect(() => workOrderRepository.update(workOrder.id, { hourly_rate: 10 })).toThrow('WORK_ORDER_PAID_LOCKED')
+    expect(workOrderRepository.getById(workOrder.id)?.customer_total).toBe(100)
+  })
+
+  it('still allows exit data and notes on a paid work order', () => {
+    const customer = seedCustomer()
+    const vehicle = seedVehicle(customer.id)
+    const workOrder = workOrderRepository.create({
+      customer_id: customer.id,
+      vehicle_id: vehicle.id,
+      labor_hours: 1,
+      hourly_rate: 100
+    })
+    paymentRepository.create({ work_order_id: workOrder.id, amount: 100, payment_method: 'cash' })
+
+    // The form re-sends every field: unchanged billing values must pass
+    const updated = workOrderRepository.update(workOrder.id, {
+      customer_id: customer.id,
+      vehicle_id: vehicle.id,
+      labor_hours: 1,
+      hourly_rate: 100,
+      date_out: workOrder.date_in,
+      mileage_out: 120000,
+      notes: 'Ritirata'
+    })
+    expect(updated.notes).toBe('Ritirata')
+    expect(updated.mileage_out).toBe(120000)
+    expect(updated.payment_status).toBe('paid')
+  })
 })
 
 describe('payment repository', () => {

@@ -44,12 +44,15 @@
             label-placement="top"
             class="form"
           >
+            <n-alert v-if="isBillingLocked" type="info" class="paid-lock-alert" data-testid="work-order-paid-lock">
+              {{ $t('workOrder.view.paidLocked') }}
+            </n-alert>
             <IndustrialCard :title="$t('workOrder.view.customerVehicle')">
               <div class="field-grid field-grid--two">
                 <n-form-item :label="$t('workOrder.customer')" path="customer_id">
                   <n-select
                     v-model:value="formValue.customer_id"
-                    :disabled="isReadOnly"
+                    :disabled="isBillingLocked"
                     :options="customerOptions"
                     :placeholder="$t('workOrder.customer')"
                     filterable
@@ -59,7 +62,7 @@
                 <n-form-item :label="$t('workOrder.vehicle')" path="vehicle_id">
                   <n-select
                     v-model:value="formValue.vehicle_id"
-                    :disabled="isReadOnly || !formValue.customer_id"
+                    :disabled="isBillingLocked || !formValue.customer_id"
                     :options="vehicleOptions"
                     :placeholder="$t('workOrder.vehicle')"
                   />
@@ -73,7 +76,7 @@
                   <n-date-picker
                     v-model:formatted-value="formValue.date_in"
                     type="date"
-                    :disabled="isReadOnly"
+                    :disabled="isBillingLocked"
                     :placeholder="$t('workOrder.dateIn')"
                     value-format="yyyy-MM-dd"
                     class="full-width"
@@ -126,7 +129,7 @@
                 <n-form-item :label="$t('workOrder.laborHours')" path="labor_hours">
                   <n-input-number
                     v-model:value="formValue.labor_hours"
-                    :disabled="isReadOnly"
+                    :disabled="isBillingLocked"
                     :min="0"
                     :precision="2"
                     class="full-width"
@@ -135,7 +138,7 @@
                 <n-form-item :label="$t('workOrder.hourlyRate')" path="hourly_rate">
                   <n-input-number
                     v-model:value="formValue.hourly_rate"
-                    :disabled="isReadOnly"
+                    :disabled="isBillingLocked"
                     :min="0"
                     :precision="2"
                     class="full-width"
@@ -155,7 +158,7 @@
             :document-id="workOrderId"
             :vat-rate="vatRate"
             :show-workshop-price="true"
-            :read-only="isReadOnly"
+            :read-only="isBillingLocked"
             :labor-hours="formValue.labor_hours"
             :hourly-rate="formValue.hourly_rate"
             @updated="handleLineItemsUpdated"
@@ -217,6 +220,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import type { FormInst, FormRules } from 'naive-ui'
 import {
+  NAlert,
   NButton,
   NDatePicker,
   NForm,
@@ -270,6 +274,8 @@ const paymentStatusColor = computed(() => {
   }
 })
 const isReadOnly = computed(() => false)
+// A paid order keeps its amount: only exit data, description and notes change
+const isBillingLocked = computed(() => isEdit.value && paymentStatus.value === 'paid')
 
 const pageTitle = computed(() => {
   if (isEdit.value) return t('workOrder.edit')
@@ -437,7 +443,15 @@ async function handleSave(): Promise<void> {
   const payload = makePayload()
   try {
     if (isEdit.value && workOrderId.value !== null) {
-      await workOrderStore.update(workOrderId.value, payload as WorkOrderUpdate)
+      try {
+        await workOrderStore.update(workOrderId.value, payload as WorkOrderUpdate)
+      } catch (error) {
+        if (String(error).includes('WORK_ORDER_PAID_LOCKED')) {
+          window.alert(t('workOrder.view.paidLocked'))
+          return
+        }
+        throw error
+      }
       void router.push({ name: 'WorkOrderList' })
     } else {
       const created = await workOrderStore.create(payload as WorkOrderCreate)
@@ -509,6 +523,10 @@ function formatCurrency(value: number): string {
 </script>
 
 <style scoped>
+.paid-lock-alert {
+  margin-bottom: var(--bi-space-2);
+}
+
 .page-header {
   display: flex;
   flex-wrap: wrap;

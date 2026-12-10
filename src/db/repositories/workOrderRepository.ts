@@ -225,6 +225,22 @@ export function create(data: WorkOrderCreate): WorkOrder {
   return workOrder
 }
 
+// Once paid, the fields that decide the amount and who owes it are frozen.
+// Exit date, mileage, description and notes stay editable. The renderer
+// matches this code.
+export const WORK_ORDER_PAID_LOCKED = 'WORK_ORDER_PAID_LOCKED'
+
+const BILLING_FIELDS = ['customer_id', 'vehicle_id', 'quote_id', 'date_in', 'labor_hours', 'hourly_rate'] as const
+
+function assertBillingUnchanged(existing: WorkOrder, data: WorkOrderUpdate): void {
+  if (existing.payment_status !== 'paid') return
+  for (const field of BILLING_FIELDS) {
+    if (field in data && (data[field] ?? null) !== (existing[field] ?? null)) {
+      throw new Error(WORK_ORDER_PAID_LOCKED)
+    }
+  }
+}
+
 export function update(id: number, data: WorkOrderUpdate): WorkOrder {
   const db = getDatabase()
 
@@ -232,6 +248,8 @@ export function update(id: number, data: WorkOrderUpdate): WorkOrder {
   if (!existing) {
     throw new Error(`Work order ${id} not found`)
   }
+
+  assertBillingUnchanged(existing, data)
 
   const vehicleId = 'vehicle_id' in data ? data.vehicle_id : existing.vehicle_id
   const customerId = 'customer_id' in data ? data.customer_id : existing.customer_id
