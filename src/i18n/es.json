@@ -133,7 +133,8 @@
       "newWorkOrder": "Nueva orden",
       "noHistory": "No hay intervenciones registradas",
       "km": "{km} km",
-      "identity": "Identificación"
+      "identity": "Identificación",
+      "notFound": "Vehículo no encontrado"
     }
   },
   "quote": {
