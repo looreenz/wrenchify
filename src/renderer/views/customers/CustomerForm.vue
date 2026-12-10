@@ -98,6 +98,8 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { useConfirm } from '../../composables/useConfirm'
+import { useNotFound } from '../../composables/useNotFound'
 import { useNotify } from '../../composables/useNotify'
 import type { FormInst, FormRules } from 'naive-ui'
 import {
@@ -115,6 +117,8 @@ import type { CustomerCreate, CustomerUpdate, Language } from '../../../shared/t
 
 const route = useRoute()
 const router = useRouter()
+const confirm = useConfirm()
+const showNotFound = useNotFound()
 const { t } = useI18n()
 const notify = useNotify()
 const customerStore = useCustomerStore()
@@ -177,6 +181,8 @@ onMounted(async () => {
         formValue.fiscal_code = customer.fiscal_code ?? ''
         formValue.notes = customer.notes ?? ''
         formValue.preferred_language = customer.preferred_language
+      } else {
+        showNotFound()
       }
     } finally {
       loading.value = false
@@ -192,6 +198,21 @@ function handleCancel(): void {
   }
 }
 
+// Same first and last name as an existing customer: ask before creating a second one
+async function confirmIfDuplicate(payload: CustomerCreate): Promise<boolean> {
+  const normalize = (value: string | null | undefined): string => (value ?? '').trim().toLocaleLowerCase()
+  await customerStore.load()
+  const existing = customerStore.customers.find(
+    (c) => normalize(c.first_name) === normalize(payload.first_name) && normalize(c.last_name) === normalize(payload.last_name)
+  )
+  if (!existing) return true
+  const name = `${existing.first_name ?? ''} ${existing.last_name}`.trim()
+  return confirm(t('customer.messages.duplicateName', { name }), {
+    danger: false,
+    positiveText: t('customer.messages.createAnyway')
+  })
+}
+
 async function handleSave(): Promise<void> {
   try {
     await formRef.value?.validate()
@@ -205,6 +226,7 @@ async function handleSave(): Promise<void> {
       await customerStore.update(customerId.value, payload as CustomerUpdate)
       void router.push({ name: 'CustomerDetail', params: { id: String(customerId.value) } })
     } else {
+      if (!(await confirmIfDuplicate(payload as CustomerCreate))) return
       await customerStore.create(payload as CustomerCreate)
       void router.push({ name: 'CustomerList' })
     }

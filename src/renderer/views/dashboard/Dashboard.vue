@@ -367,10 +367,11 @@ const kpiCards = computed<KpiCard[]>(() => {
 function localizeMonth(monthKey: string): string {
   const [year, month] = monthKey.split('-').map(Number)
   if (!year || !month) return monthKey
-  const label = new Intl.DateTimeFormat(locale.value === 'es' ? 'es-ES' : 'it-IT', { month: 'short' }).format(
-    new Date(year, month - 1, 1)
-  )
-  return label.charAt(0).toUpperCase() + label.slice(1).replace('.', '')
+  // Built from the long name: Intl's short form is "sept" in Spanish
+  const label = new Intl.DateTimeFormat(locale.value === 'es' ? 'es-ES' : 'it-IT', { month: 'long' })
+    .format(new Date(year, month - 1, 1))
+    .slice(0, 3)
+  return label.charAt(0).toUpperCase() + label.slice(1)
 }
 
 const chartData = computed(() => {

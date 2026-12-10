@@ -21,7 +21,11 @@
     "noResults": "Nessun risultato trovato",
     "confirmDelete": "Sei sicuro di voler eliminare questo elemento?",
     "yes": "Sì",
-    "no": "No"
+    "no": "No",
+    "notFound": {
+      "title": "Pagina non trovata",
+      "description": "L'elemento che cerchi non esiste o è stato eliminato."
+    }
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -55,8 +59,10 @@
       "created": "Cliente creato",
       "updated": "Cliente aggiornato",
       "deleted": "Cliente eliminato",
-      "deleteConfirm": "Eliminare il cliente? Verranno eliminati anche {count} veicoli associati.",
-      "deleteBlocked": "Impossibile eliminare il cliente: ha preventivi o ordini di lavoro registrati."
+      "deleteConfirm": "Eliminare il cliente? | Eliminare il cliente? Verrà eliminato anche 1 veicolo associato. | Eliminare il cliente? Verranno eliminati anche {count} veicoli associati.",
+      "deleteBlocked": "Impossibile eliminare il cliente: ha preventivi o ordini di lavoro registrati.",
+      "duplicateName": "Esiste già un cliente di nome {name}. Crearne un altro comunque?",
+      "createAnyway": "Crea comunque"
     },
     "list": {
       "searchPlaceholder": "Cerca per nome, telefono o email",

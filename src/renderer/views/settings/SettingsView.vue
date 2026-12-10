@@ -110,6 +110,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useConfirm } from '../../composables/useConfirm'
 import { NAlert, NButton, NForm, NFormItem, NInput, NInputNumber, NSelect, NSpin } from 'naive-ui'
 import { Check, Download, Upload } from 'lucide-vue-next'
 import IndustrialCard from '../../components/industrial/IndustrialCard.vue'
@@ -117,6 +118,7 @@ import { useSettingsStore } from '../../stores/settings'
 import type { SettingKey } from '../../../shared/types'
 
 const { t } = useI18n()
+const confirm = useConfirm()
 const settingsStore = useSettingsStore()
 
 const form = reactive({
@@ -231,7 +233,7 @@ async function handleExport(): Promise<void> {
 }
 
 async function handleRestore(): Promise<void> {
-  if (!window.confirm(t('settings.view.restoreConfirm'))) return
+  if (!(await confirm(t('settings.view.restoreConfirm'), { positiveText: t('app.confirm') }))) return
   try {
     const result = await window.wrenchifyAPI.backup.restore()
     if (result.success) {

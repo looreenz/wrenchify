@@ -21,7 +21,11 @@
     "noResults": "No se encontraron resultados",
     "confirmDelete": "¿Estás seguro de que deseas eliminar este elemento?",
     "yes": "Sí",
-    "no": "No"
+    "no": "No",
+    "notFound": {
+      "title": "Página no encontrada",
+      "description": "El elemento que buscas no existe o ha sido eliminado."
+    }
   },
   "nav": {
     "dashboard": "Panel",
@@ -55,8 +59,10 @@
       "created": "Cliente creado",
       "updated": "Cliente actualizado",
       "deleted": "Cliente eliminado",
-      "deleteConfirm": "¿Eliminar el cliente? También se eliminarán {count} vehículos asociados.",
-      "deleteBlocked": "No se puede eliminar el cliente: tiene presupuestos u órdenes de trabajo registrados."
+      "deleteConfirm": "¿Eliminar el cliente? | ¿Eliminar el cliente? También se eliminará 1 vehículo asociado. | ¿Eliminar el cliente? También se eliminarán {count} vehículos asociados.",
+      "deleteBlocked": "No se puede eliminar el cliente: tiene presupuestos u órdenes de trabajo registrados.",
+      "duplicateName": "Ya existe un cliente llamado {name}. ¿Crear otro de todos modos?",
+      "createAnyway": "Crear de todos modos"
     },
     "list": {
       "searchPlaceholder": "Buscar por nombre, teléfono o email",
@@ -376,7 +382,7 @@
       "monthlyProfit": "Ganancia mensual",
       "monthlyRevenue": "Ingreso mensual",
       "pendingWorkOrders": "Órdenes de trabajo pendientes",
-      "quoteConversionRate": "Tasa de conversión de cotizaciones"
+      "quoteConversionRate": "Tasa de conversión de presupuestos"
     },
     "trend": {
       "title": "Tendencia de ingresos",

@@ -138,6 +138,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { useConfirm } from '../../composables/useConfirm'
 import { useNotify } from '../../composables/useNotify'
 import { NButton, NDatePicker, NInput, NSpin } from 'naive-ui'
 import { Pencil, Plus, Search, Trash2 } from 'lucide-vue-next'
@@ -163,6 +164,7 @@ const STATUSES: WorkOrderPaymentStatus[] = ['pending', 'partial', 'paid']
 const router = useRouter()
 const { t, locale } = useI18n()
 const notify = useNotify()
+const confirm = useConfirm()
 const workOrderStore = useWorkOrderStore()
 const customerStore = useCustomerStore()
 const vehicleStore = useVehicleStore()
@@ -322,7 +324,7 @@ function handleOpen(row: WorkOrder): void {
 }
 
 async function handleDelete(row: WorkOrder): Promise<void> {
-  if (!window.confirm(t('app.confirmDelete'))) return
+  if (!(await confirm(t('app.confirmDelete')))) return
   try {
     await workOrderStore.remove(row.id)
   } catch (error) {

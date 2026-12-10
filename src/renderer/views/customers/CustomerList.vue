@@ -83,6 +83,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { useConfirm } from '../../composables/useConfirm'
 import { useNotify } from '../../composables/useNotify'
 import { NButton, NInput, NSpin } from 'naive-ui'
 import { Pencil, Plus, Search, Trash2 } from 'lucide-vue-next'
@@ -92,6 +93,7 @@ import type { Customer, CustomerWithVehicleCount } from '../../../shared/types'
 const router = useRouter()
 const { t } = useI18n()
 const notify = useNotify()
+const confirm = useConfirm()
 const customerStore = useCustomerStore()
 
 const searchQuery = ref('')
@@ -137,7 +139,7 @@ function handleEdit(row: CustomerWithVehicleCount): void {
 }
 
 async function handleDelete(row: CustomerWithVehicleCount): Promise<void> {
-  if (!window.confirm(t('customer.messages.deleteConfirm', { count: row.vehicle_count }))) return
+  if (!(await confirm(t('customer.messages.deleteConfirm', { count: row.vehicle_count }, row.vehicle_count)))) return
   try {
     await customerStore.remove(row.id)
   } catch (error) {

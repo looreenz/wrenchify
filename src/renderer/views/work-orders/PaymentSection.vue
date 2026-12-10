@@ -119,6 +119,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useConfirm } from '../../composables/useConfirm'
 import { useNotify } from '../../composables/useNotify'
 import {
   NButton,
@@ -145,6 +146,7 @@ const emit = defineEmits<{
 
 const { t, locale } = useI18n()
 const notify = useNotify()
+const confirm = useConfirm()
 const paymentStore = usePaymentStore()
 
 const payments = ref<Payment[]>([])
@@ -308,7 +310,7 @@ async function handleSave(): Promise<void> {
 }
 
 async function handleDelete(payment: Payment): Promise<void> {
-  if (!window.confirm(t('app.confirmDelete'))) return
+  if (!(await confirm(t('app.confirmDelete')))) return
   try {
     await paymentStore.remove(payment.id, props.workOrderId)
     await loadPayments()

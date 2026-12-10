@@ -152,6 +152,8 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { useNotFound } from '../../composables/useNotFound'
+import { useConfirm } from '../../composables/useConfirm'
 import { useNotify } from '../../composables/useNotify'
 import type { FormInst, FormRules } from 'naive-ui'
 import {
@@ -176,8 +178,10 @@ import type { DocumentTotals, QuoteCreate, QuoteUpdate } from '../../../shared/t
 
 const route = useRoute()
 const router = useRouter()
+const showNotFound = useNotFound()
 const { t } = useI18n()
 const notify = useNotify()
+const confirm = useConfirm()
 const quoteStore = useQuoteStore()
 const customerStore = useCustomerStore()
 const vehicleStore = useVehicleStore()
@@ -291,16 +295,23 @@ onMounted(async () => {
     loading.value = true
     try {
       const quote = await quoteStore.getById(quoteId.value)
-      if (quote) {
-        quoteStatus.value = quote.status
-        formValue.customer_id = quote.customer_id
-        formValue.vehicle_id = quote.vehicle_id
-        formValue.date = quote.date
-        formValue.description = quote.description ?? ''
-        formValue.labor_hours = quote.labor_hours
-        formValue.hourly_rate = quote.hourly_rate
-        formValue.notes = quote.notes ?? ''
+      if (!quote) {
+        showNotFound()
+        return
       }
+      if (quote.status !== 'draft') {
+        // Closed quotes can't be edited: their detail page has the actions and the way back
+        void router.replace({ name: 'QuoteDetail', params: { id: String(quote.id) } })
+        return
+      }
+      quoteStatus.value = quote.status
+      formValue.customer_id = quote.customer_id
+      formValue.vehicle_id = quote.vehicle_id
+      formValue.date = quote.date
+      formValue.description = quote.description ?? ''
+      formValue.labor_hours = quote.labor_hours
+      formValue.hourly_rate = quote.hourly_rate
+      formValue.notes = quote.notes ?? ''
     } finally {
       loading.value = false
     }
@@ -323,7 +334,7 @@ function handleCancel(): void {
 
 async function handleDelete(): Promise<void> {
   if (quoteId.value === null) return
-  if (!window.confirm(t('app.confirmDelete'))) return
+  if (!(await confirm(t('app.confirmDelete')))) return
   try {
     await quoteStore.remove(quoteId.value)
     void router.push({ name: 'QuoteList' })

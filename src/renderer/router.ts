@@ -104,6 +104,11 @@ const router = createRouter({
           path: 'settings',
           name: 'Settings',
           component: () => import('./views/settings/SettingsView.vue')
+        },
+        {
+          path: ':pathMatch(.*)*',
+          name: 'NotFound',
+          component: () => import('./views/errors/NotFound.vue')
         }
       ]
     }

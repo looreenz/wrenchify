@@ -37,8 +37,8 @@ test('a vehicle opens from the list, and a missing one offers a way back', async
 
   // A vehicle that does not exist: clear message and a way back
   await page.goto(`${appBase}#/vehicles/999`)
-  await expect(page.getByTestId('vehicle-not-found')).toContainText('Veicolo non trovato')
-  await page.getByTestId('vehicle-not-found').getByRole('button', { name: 'Veicoli' }).click()
+  await expect(page.getByTestId('not-found')).toContainText('Veicolo non trovato')
+  await page.getByTestId('not-found-back').click()
   await page.waitForURL(/#\/vehicles$/)
 
   await electronApp.close()

@@ -113,6 +113,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useConfirm } from '../composables/useConfirm'
 import { useNotify } from '../composables/useNotify'
 import {
   NButton,
@@ -158,6 +159,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const notify = useNotify()
+const confirm = useConfirm()
 const workOrderStore = useWorkOrderStore()
 const quoteStore = useQuoteStore()
 
@@ -370,7 +372,7 @@ async function handleDelete(item: Item): Promise<void> {
     return
   }
   
-  if (!window.confirm(t('app.confirmDelete'))) return
+  if (!(await confirm(t('app.confirmDelete')))) return
   try {
     if (props.variant === 'quote') {
       await quoteStore.deleteLineItem(item.id)

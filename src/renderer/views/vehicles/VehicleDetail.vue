@@ -148,14 +148,12 @@
         </div>
       </template>
 
-      <n-empty v-else-if="!loading" :description="$t(loadFailed ? 'app.error' : 'vehicle.view.notFound')" data-testid="vehicle-not-found">
-        <template #extra>
-          <n-button size="small" @click="goTo('VehicleList')">
-            <template #icon><ChevronLeft :size="14" /></template>
-            {{ $t('vehicle.title') }}
-          </n-button>
-        </template>
-      </n-empty>
+      <NotFoundState
+        v-else-if="!loading"
+        back-route="VehicleList"
+        :back-label="$t('vehicle.title')"
+        :title="loadFailed ? $t('app.error') : $t('vehicle.view.notFound')"
+      />
     </n-spin>
   </div>
 </template>
@@ -164,8 +162,10 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import NotFoundState from '../../components/NotFoundState.vue'
+import { useConfirm } from '../../composables/useConfirm'
 import { useNotify } from '../../composables/useNotify'
-import { NButton, NEmpty, NSpin } from 'naive-ui'
+import { NButton, NSpin } from 'naive-ui'
 import { Car, ChevronLeft, Pencil, Plus, Wrench } from 'lucide-vue-next'
 import HazardButton from '../../components/industrial/HazardButton.vue'
 import StatusLamp from '../../components/industrial/StatusLamp.vue'
@@ -180,6 +180,7 @@ const route = useRoute()
 const router = useRouter()
 const { t, locale } = useI18n()
 const notify = useNotify()
+const confirm = useConfirm()
 const vehicleStore = useVehicleStore()
 const customerStore = useCustomerStore()
 const settingsStore = useSettingsStore()
@@ -324,7 +325,7 @@ function openWorkOrder(id: number): void {
 }
 
 async function handleDelete(): Promise<void> {
-  if (!window.confirm(t('vehicle.messages.deleteConfirm'))) return
+  if (!(await confirm(t('vehicle.messages.deleteConfirm')))) return
   try {
     await vehicleStore.remove(vehicleId.value)
     void router.push({ name: 'VehicleList' })
