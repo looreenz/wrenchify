@@ -80,11 +80,29 @@ export function recalculateTotals(workOrderId: number): void {
   const items = getLineItemsRaw(workOrderId)
   const totals = calcTotals(items, workOrder.labor_hours, workOrder.hourly_rate, workOrder.vat_rate)
 
+  const paidRow = db
+    .prepare('SELECT COALESCE(SUM(amount), 0) AS total FROM payments WHERE work_order_id = ?')
+    .get(workOrderId) as { total: number }
+  if (Math.round(Number(paidRow.total) * 100) > Math.round(totals.customer_total * 100)) {
+    throw new Error(TOTAL_BELOW_PAID)
+  }
+
   db.prepare(
     `UPDATE work_orders
      SET customer_total = ?, workshop_total = ?, updated_at = datetime('now')
      WHERE id = ?`
   ).run(totals.customer_total, totals.workshop_total, workOrderId)
+
+  // A new total can turn a partial order into a paid one
+  recalculatePaymentStatus(workOrderId)
+}
+
+// The total can never drop below what was already collected. Callers run in
+// a transaction so the change that caused it is rolled back.
+export const TOTAL_BELOW_PAID = 'TOTAL_BELOW_PAID'
+
+function inTransaction<T>(fn: () => T): T {
+  return getDatabase().transaction(fn)()
 }
 
 function validateMileage(mileageIn?: number | null, mileageOut?: number | null): void {
@@ -225,13 +243,35 @@ export function create(data: WorkOrderCreate): WorkOrder {
   return workOrder
 }
 
+// Once paid, the fields that decide the amount and who owes it are frozen.
+// Exit date, mileage, description and notes stay editable. The renderer
+// matches this code.
+export const WORK_ORDER_PAID_LOCKED = 'WORK_ORDER_PAID_LOCKED'
+
+const BILLING_FIELDS = ['customer_id', 'vehicle_id', 'quote_id', 'date_in', 'labor_hours', 'hourly_rate'] as const
+
+function assertBillingUnchanged(existing: WorkOrder, data: WorkOrderUpdate): void {
+  if (existing.payment_status !== 'paid') return
+  for (const field of BILLING_FIELDS) {
+    if (field in data && (data[field] ?? null) !== (existing[field] ?? null)) {
+      throw new Error(WORK_ORDER_PAID_LOCKED)
+    }
+  }
+}
+
 export function update(id: number, data: WorkOrderUpdate): WorkOrder {
+  return inTransaction(() => updateUnchecked(id, data))
+}
+
+function updateUnchecked(id: number, data: WorkOrderUpdate): WorkOrder {
   const db = getDatabase()
 
   const existing = getById(id)
   if (!existing) {
     throw new Error(`Work order ${id} not found`)
   }
+
+  assertBillingUnchanged(existing, data)
 
   const vehicleId = 'vehicle_id' in data ? data.vehicle_id : existing.vehicle_id
   const customerId = 'customer_id' in data ? data.customer_id : existing.customer_id
@@ -313,6 +353,10 @@ export function getLineItems(workOrderId: number): WorkOrderItem[] {
 }
 
 export function addLineItem(workOrderId: number, data: WorkOrderItemCreate): WorkOrderItem {
+  return inTransaction(() => addLineItemUnchecked(workOrderId, data))
+}
+
+function addLineItemUnchecked(workOrderId: number, data: WorkOrderItemCreate): WorkOrderItem {
   const db = getDatabase()
 
   const workOrder = getById(workOrderId)
@@ -357,6 +401,10 @@ export function addLineItem(workOrderId: number, data: WorkOrderItemCreate): Wor
 }
 
 export function updateLineItem(itemId: number, data: WorkOrderItemUpdate): WorkOrderItem {
+  return inTransaction(() => updateLineItemUnchecked(itemId, data))
+}
+
+function updateLineItemUnchecked(itemId: number, data: WorkOrderItemUpdate): WorkOrderItem {
   const db = getDatabase()
 
   const existing = db.prepare('SELECT * FROM work_order_items WHERE id = ?').get(itemId) as Record<
@@ -423,6 +471,10 @@ export function updateLineItem(itemId: number, data: WorkOrderItemUpdate): WorkO
 }
 
 export function deleteLineItem(itemId: number): void {
+  return inTransaction(() => deleteLineItemUnchecked(itemId))
+}
+
+function deleteLineItemUnchecked(itemId: number): void {
   const db = getDatabase()
 
   const existing = db.prepare('SELECT * FROM work_order_items WHERE id = ?').get(itemId) as Record<

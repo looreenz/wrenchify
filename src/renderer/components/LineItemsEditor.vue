@@ -350,7 +350,18 @@ async function handleSave(item: Item): Promise<void> {
     editingId.value = null
     originalItem.value = null
     await loadItems()
-  } catch {
+  } catch (error) {
+    alertError(error)
+  }
+}
+
+function alertError(error: unknown): void {
+  const message = String(error)
+  if (message.includes('TOTAL_BELOW_PAID')) {
+    window.alert(t('workOrder.view.totalBelowPaid'))
+  } else if (message.includes('paid work order')) {
+    window.alert(t('workOrder.view.paidLocked'))
+  } else {
     window.alert(t('app.error'))
   }
 }
@@ -372,8 +383,8 @@ async function handleDelete(item: Item): Promise<void> {
       await workOrderStore.deleteLineItem(item.id)
     }
     await loadItems()
-  } catch {
-    window.alert(t('app.error'))
+  } catch (error) {
+    alertError(error)
   }
 }
 </script>

@@ -282,7 +282,9 @@
       "work": "Trabajo",
       "summary": "Resumen",
       "fromQuote": "Desde presupuesto",
-      "laborHint": "Sin IVA"
+      "laborHint": "Sin IVA",
+      "paidLocked": "Orden pagada: el cliente, el vehículo, la fecha de entrada, la mano de obra y los recambios ya no se pueden modificar. Aún puedes actualizar la salida, los km, la descripción y las notas.",
+      "totalBelowPaid": "Cambio no guardado: el total de la orden quedaría por debajo del importe ya pagado por el cliente."
     }
   },
   "lineItem": {
