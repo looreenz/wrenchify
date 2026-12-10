@@ -165,7 +165,8 @@
     "statusRejected": "Rechazado",
     "statusConverted": "Convertido",
     "validation": {
-      "vehicleRequired": "El vehículo es obligatorio"
+      "vehicleRequired": "El vehículo es obligatorio",
+      "empty": "El presupuesto está vacío: añade mano de obra o al menos un recambio con precio."
     },
     "message": {
       "copy": "Copiar mensaje",
@@ -303,7 +304,8 @@
     "typeLabor": "Mano de obra",
     "vat": "IVA",
     "vatExempt": "Exento de IVA",
-    "noVatLabor": "Sin IVA"
+    "noVatLabor": "Sin IVA",
+    "descriptionRequired": "Introduce una descripción para la línea."
   },
   "payment": {
     "title": "Pagos",

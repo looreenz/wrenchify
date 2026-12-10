@@ -339,6 +339,14 @@ async function handleSave(): Promise<void> {
     // Invalid fields are already highlighted by the form
     return
   }
+  if (!isEdit.value && draftItems.value.some((item) => !item.description.trim())) {
+    notify.errorText(t('lineItem.descriptionRequired'))
+    return
+  }
+  if (displayTotals.value.customer_total <= 0) {
+    notify.errorText(t('quote.validation.empty'))
+    return
+  }
   const payload = makePayload()
   try {
     if (isEdit.value && quoteId.value !== null) {
